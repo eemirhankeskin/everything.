@@ -1,0 +1,82 @@
+# everything.
+
+**Kişisel Yaşam İşletim Sistemi** — Türkçe, iOS öncelikli, tamamen yerel çalışan (offline, hesapsız, yapay zekâsız) Flutter uygulaması.
+
+Tek uygulamada günlük planlama, görevler, takvim, alışkanlıklar, notlar, finans, projeler ve hedefler. Tüm veriler cihazda kalır.
+
+## Özellikler (Milestone 1)
+
+- **Ana** — tarih/selamlama başlığı, arama, bildirim merkezi, **Günün özeti**, **Günüm** (yaklaşan etkinlikler), **Öncelikli görevler** (tamamlananlar en alta iner), **Yaşam özeti**, **Alışkanlıklar** (tek dokunuş + haftalık noktalar), **Projeler**, **Yaklaşanlar**, **Günlük brifing** (kural tabanlı `InsightsEngine`), **Son notlar**.
+- **Takvim** — Gün / Hafta / Ay / Yıl görünümleri, hafta şeridi, "Bugün", gecikmiş görevleri "Bugüne al" kartı.
+- **Alan** — tüm modüller tek ızgarada (Görevler, Takvim, Alışkanlıklar, Notlar, Finans, Projeler, Hedefler, Analiz) + satır içi arama, not ve hedef oluşturma; **Finans** ve **Projeler** bu sekmenin alt sayfalarıdır (alt bar görünür kalır).
+- **Analiz** — günlük/haftalık/aylık tamamlama oranları, brifing, istatistikler, aylık değerlendirme, hedef ilerlemeleri, alışkanlık performansı.
+- **Profil** — isim, tema (Sistem / Açık / Koyu), 4 dashboard profili (Günlük, İş, Finans, Kişisel), modül yol haritası, demo verisi yönetimi (temizle / yeniden yükle).
+- **Hızlı ekle** — Görev, Etkinlik, Not, Gelir/Gider, Alışkanlık formları; her kayıt ilgili modüle anında yansır.
+- **Dashboard kişiselleştirme** — bileşenleri sürükleyerek sırala, göz ile gizle, boyut seç (bileşene göre geniş / uzun / büyük; dar ekranda hepsi tek sütun).
+- **Global arama** — görev, not, etkinlik, proje, hedef ve hesaplarda gruplu sonuçlar.
+
+## Teknoloji
+
+| Katman | Seçim |
+| --- | --- |
+| UI | Flutter 3.50 / Dart 3.14, Material 3, Inter + InterDisplay |
+| Durum | Riverpod 3 (`FutureProvider`, `dataVersionProvider` ile yenileme) |
+| Yönlendirme | go_router 18 (`StatefulShellRoute.indexedStack`, 5 sekme) |
+| Veri | Drift 2 (SQLite) — web'de `sqlite3.wasm` + IndexedDB (`everything`), mobilde dosya tabanlı SQLite |
+| Biçimlendirme | intl, `tr_TR` — para `₺48.200`, tarih "20 Aralık Pazar" |
+
+## Mimari
+
+```
+lib/
+  app/        # router, kabuk (yüzen alt bar / cam sidebar), tema modu, provider'lar
+  data/       # Drift şeması (db.dart), modeller, sorgular ve mutasyonlar (repo.dart), demo verisi (seed.dart)
+  domain/     # InsightsEngine (özet, brifing, öncelik sıralaması), Türkçe biçimlendiriciler
+  design/     # renk token'ları, tipografi, ortak bileşenler (GlassCard, Pill, showGlassSheet…)
+  features/   # home, plan, workspace, finance, projects, insights, profile, shared (quick_add, search_sheet)
+```
+
+- **Tasarım dili**: buz mavisi palet (`#EEF1F8 → #F3F6FB → #DEE6F3`), vurgu `#0B6CE1`, kart `#F6F7FB`; köşe yarıçapları kart 26 / karo 24 / çip 999 / nav 40 / gün 16 / sayfa 30. **iPhone 13 hedefi: 390×844 pt**, çentik üst 47 pt / ev göstergesi alt 34 pt güvenli alan.
+- **Yerel öncelik**: ağ çağrısı, hesap, telemetri ve AI yoktur. Brifing cümleleri kullanıcının kendi verisinden deterministik kurallarla üretilir.
+- **Demo çalışma alanı**: ilk açılışta "Demo" rozetiyle örnek veri yüklenir (tarihler yükleme anına göre görecelidir). Profil → "Demo verisini temizle" ile boş çalışma alanına geçilir, "Örnek verileri yeniden yükle" ile geri gelir.
+
+## Çalıştırma
+
+```powershell
+cd everything
+flutter pub get
+flutter run -d chrome            # Chrome'da yerel önizleme (geliştirme sunucusu)
+flutter build web                # build\web çıktısı
+python tool\serve.py             # derlenmiş sürümü önbelleksiz sun: http://127.0.0.1:8123/
+```
+
+Şema değiştiğinde Drift kodunu yeniden üretmek için:
+
+```powershell
+dart run build_runner build --delete-conflicting-outputs
+```
+
+### iOS notu
+
+Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode gerekir; Windows'ta web hedefiyle önizleme yapılır. Planlanan yol: Codemagic üzerinden imzasız `.ipa` üretimi ve Sideloadly ile cihaza kurulum.
+
+### iPhone 13 uyumluluğu
+
+- **Hedef ekran**: 390×844 pt (iPhone 13 / 13 Pro / 14), portrait. `Info.plist` iPhone'da yalnızca dikey yönelime izin verir; iPad tüm yönlerde kalır (≥900 pt'de sidebar düzeni).
+- **Güvenli alanlar**: üstte `SafeArea` (çentik 47 pt), yüzen alt bar `10 + padding.bottom` (ev göstergesi 34 pt), kaydırma içerikleri `118 + padding.bottom` alt boşluk; alt sayfalar `useSafeArea` + klavye (`viewInsets`) kaçışı (klavye payı yalnızca dıştaki `showGlassSheet` katmanında bir kez uygulanır).
+- **Durum çubuğu**: açık temada koyu, koyu temada açık ikonlar (`AnnotatedRegion<SystemUiOverlayStyle>`), açılış ekranı arka planı sistem temasına göre `LaunchBackground` renk seti.
+- **Dokunsal geri bildirim**: görev/alışkanlık işaretleme ve sekme geçişinde `HapticFeedback.selectionClick()` (iOS'ta hafif titreşim, web'de etkisiz).
+- **Uygulama simgesi**: iOS `AppIcon` seti ve web/PWA simgeleri buz mavisi "e." logosuyla güncellendi (`python tool\make_icons.py`, Pillow gerektirir). Web manifest ve `<title>` "everything." / `tr` olarak ayarlandı.
+- **Minimum sürüm**: iOS 15.0 (`IPHONEOS_DEPLOYMENT_TARGET`), evrensel uygulama (`1,2`).
+- **Web önizlemede güvenli alan taklidi**: `http://127.0.0.1:8123/?safe=47,34#/home` — `safe=üst,alt` sorgu parametresi yalnızca web'de MediaQuery güvenli alanlarını artırır; gerçek cihazda bu değerleri iOS verir. `?safe` verilmezse web'de tarayıcının kendi güvenli alanları (`viewport-fit=cover`) geçerlidir.
+
+## Veri saklama
+
+- Web: IndexedDB (`everything` veritabanı, `blocks` ve `files` depoları) üzerinde Drift WASM.
+- Mobil/masaüstü: uygulama belgeleri klasöründe SQLite dosyası.
+
+## Yol haritası
+
+- Kişiler, Sağlık, Eğitim modülleri
+- Komut paleti (⌘K) ve FTS5 ile tam metin arama
+- iOS imzasız derleme hattı (Codemagic → Sideloadly)
