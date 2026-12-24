@@ -71,7 +71,7 @@ GitHub Actions (`.github/workflows/ci.yml`) her `main` push'unda ve pull request
 
 ### iOS notu
 
-Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode gerekir; Windows'ta web hedefiyle önizleme yapılır. `.github/workflows/ios-unsigned-ipa.yml` iş akışı GitHub Actions'ta (`macos-latest`) `flutter build ios --release --no-codesign` ile imzasız derleme yapıp `Runner-unsigned.ipa` dosyasını **everything-unsigned-ipa** adıyla artifact olarak yükler. Actions → **iOS imzasız IPA** → ilgili çalıştırma → Artifacts bölümünden indirilen `.ipa`, Sideloadly ile Apple ID'ni kullanarak cihaza kurulabilir. İş akışı elle ("Run workflow") veya `v*` etiketi push edilerek tetiklenir.
+Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode gerekir; Windows'ta web hedefiyle önizleme yapılır. `.github/workflows/ios-unsigned-ipa.yml` iş akışı GitHub Actions'ta (`macos-26-intel`) `flutter build ios --release --no-codesign` ile imzasız derleme yapıp `Runner-unsigned.ipa` dosyasını **everything-unsigned-ipa** adıyla artifact olarak yükler. Actions → **iOS imzasız IPA** → ilgili çalıştırma → Artifacts bölümünden indirilen `.ipa`, Sideloadly ile Apple ID'ni kullanarak cihaza kurulabilir. İş akışı elle ("Run workflow") veya `v*` etiketi push edilerek tetiklenir.
 
 ### Yedekleme
 

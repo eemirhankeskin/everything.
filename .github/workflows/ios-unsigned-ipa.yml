@@ -23,7 +23,10 @@ on:
 jobs:
   ipa:
     name: İmzasız IPA derle
-    runs-on: macos-latest
+    # macOS arm64 (macos-latest) havuzu kapasite kısıtı nedeniyle işi 15 dk içinde
+    # alamayıp iptal edebiliyor (Aralık 2026). Intel havuzu (4 vCPU / 14 GB) daha
+    # güvenilir; Flutter iOS derlemesi x86_64'te de sorunsuz çalışır.
+    runs-on: macos-26-intel
     timeout-minutes: 45
 
     steps:
