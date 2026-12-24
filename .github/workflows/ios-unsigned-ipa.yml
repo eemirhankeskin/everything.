@@ -1,0 +1,76 @@
+# İmzasız IPA üretimi (iOS)
+#
+# Ne yapar: macOS runner üzerinde Flutter ile iOS sürümünü imzasız derler
+# (`--no-codesign`) ve `Runner-unsigned.ipa` dosyasını artifact olarak yükler.
+# Artifact, Actions sekmesinde ilgili çalıştırmanın sayfasından indirilir.
+#
+# Önemli: İmzasız IPA doğrudan iPhone'a kurulamaz. Cihaza yüklemek için
+# Sideloadly / AltStore / Xcode gibi bir araçla kendi Apple kimliğinizle
+# yeniden imzalanması gerekir. App Store dağıtımı için ücretli Apple Developer
+# hesabı ve imzalı arşiv (`flutter build ipa`) gerekir.
+#
+# Tetikleme: Actions sekmesinden elle ("Run workflow") veya `v*` etiketi push
+# edildiğinde.
+
+name: iOS imzasız IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  ipa:
+    name: İmzasız IPA derle
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          # Projedeki sürümle aynı: 3.50.3 (Dart 3.14).
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Sürüm bilgisi
+        run: flutter --version
+
+      - name: Bağımlılıkları çek
+        run: flutter pub get
+
+      - name: Statik analiz
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Testler
+        run: flutter test
+
+      - name: iOS derlemesi (imzasız)
+        run: flutter build ios --release --no-codesign
+
+      - name: IPA paketle
+        run: |
+          set -euo pipefail
+          APP="build/ios/iphoneos/Runner.app"
+          if [ ! -d "$APP" ]; then
+            echo "Runner.app bulunamadı: $APP"
+            exit 1
+          fi
+          rm -rf Payload Runner-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Runner-unsigned.ipa Payload
+          ls -lh Runner-unsigned.ipa
+
+      - name: IPA yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: everything-unsigned-ipa
+          path: Runner-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30

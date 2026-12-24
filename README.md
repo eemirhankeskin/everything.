@@ -71,7 +71,7 @@ GitHub Actions (`.github/workflows/ci.yml`) her `main` push'unda ve pull request
 
 ### iOS notu
 
-Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode gerekir; Windows'ta web hedefiyle önizleme yapılır. `codemagic.yaml` içindeki **ios-unsigned** iş akışı Codemagic'te (mac_mini_m2) imzasız derleme yapıp `build/ios/iphoneos/Runner-unsigned.ipa` dosyasını artifact olarak üretir; bu `.ipa` Sideloadly ile Apple ID'ni kullanarak cihaza kurulabilir.
+Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode gerekir; Windows'ta web hedefiyle önizleme yapılır. `.github/workflows/ios-unsigned-ipa.yml` iş akışı GitHub Actions'ta (`macos-latest`) `flutter build ios --release --no-codesign` ile imzasız derleme yapıp `Runner-unsigned.ipa` dosyasını **everything-unsigned-ipa** adıyla artifact olarak yükler. Actions → **iOS imzasız IPA** → ilgili çalıştırma → Artifacts bölümünden indirilen `.ipa`, Sideloadly ile Apple ID'ni kullanarak cihaza kurulabilir. İş akışı elle ("Run workflow") veya `v*` etiketi push edilerek tetiklenir.
 
 ### Yedekleme
 
@@ -100,4 +100,4 @@ Profil → **Yedekleme** kartı:
 - Kişiler, Sağlık, Eğitim modülleri
 - Komut paleti (⌘K) ve FTS5 ile tam metin arama
 - Yerel bildirimler ve tekrarlayan kayıtlar
-- Codemagic imzasız `.ipa` hattının ilk çalıştırması ve iPhone 13'te gerçek cihaz doğrulaması
+- GitHub Actions imzasız `.ipa` hattının ilk çalıştırması ve iPhone 13'te gerçek cihaz doğrulaması
