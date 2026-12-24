@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -9,6 +9,7 @@ import '../../design/theme.dart';
 import '../../design/tokens.dart';
 import '../../domain/format.dart';
 import '../home/home_widgets.dart';
+import '../shared/actions.dart';
 import '../shared/quick_add.dart';
 
 enum PlanView { gun, hafta, ay, yil }
@@ -31,7 +32,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final home = async.value;
     if (home == null) {
       return Center(
-        child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accent)),
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accent),
+        ),
       );
     }
 
@@ -47,20 +52,29 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       tasksByDay.putIfAbsent(Fmt.dayKey(t.dueAt!), () => []).add(t);
     }
 
-    final carried = home.tasks.where((t) => !t.done && t.dueAt != null && t.dueAt!.isBefore(today)).toList();
+    final carried = home.tasks
+        .where((t) => !t.done && t.dueAt != null && t.dueAt!.isBefore(today))
+        .toList();
 
     return Stack(
       children: [
         SafeArea(
           bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 14, 20, 150 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              14,
+              20,
+              150 + MediaQuery.of(context).padding.bottom,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text('Planlama', style: AppText.pageTitle(p))),
+                    Expanded(
+                      child: Text('Planlama', style: AppText.pageTitle(p)),
+                    ),
                     Pill(Fmt.monthYear(selected)),
                   ],
                 ),
@@ -81,55 +95,53 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                 ],
                 switch (_view) {
                   PlanView.gun => _DayAgenda(
-                      day: selected,
-                      events: eventsByDay[Fmt.dayKey(selected)] ?? const [],
-                      tasks: tasksByDay[Fmt.dayKey(selected)] ?? const [],
-                      now: home.now,
-                    ),
+                    day: selected,
+                    events: eventsByDay[Fmt.dayKey(selected)] ?? const [],
+                    tasks: tasksByDay[Fmt.dayKey(selected)] ?? const [],
+                    now: home.now,
+                  ),
                   PlanView.hafta => _WeekAgenda(
-                      weekStart: Fmt.startOfWeek(selected),
-                      eventsByDay: eventsByDay,
-                      tasksByDay: tasksByDay,
-                      now: home.now,
-                      onPickDay: (d) {
-                        setState(() {
-                          _selected = d;
-                          _view = PlanView.gun;
-                        });
-                      },
-                    ),
+                    weekStart: Fmt.startOfWeek(selected),
+                    eventsByDay: eventsByDay,
+                    tasksByDay: tasksByDay,
+                    now: home.now,
+                    onPickDay: (d) {
+                      setState(() {
+                        _selected = d;
+                        _view = PlanView.gun;
+                      });
+                    },
+                  ),
                   PlanView.ay => _MonthView(
-                      month: DateTime(selected.year, selected.month),
-                      selected: selected,
-                      today: today,
-                      eventsByDay: eventsByDay,
-                      onSelect: (d) => setState(() => _selected = d),
-                      events: eventsByDay[Fmt.dayKey(selected)] ?? const [],
-                      tasks: tasksByDay[Fmt.dayKey(selected)] ?? const <TaskItem>[],
-                      now: home.now,
-                    ),
+                    month: DateTime(selected.year, selected.month),
+                    selected: selected,
+                    today: today,
+                    eventsByDay: eventsByDay,
+                    onSelect: (d) => setState(() => _selected = d),
+                    events: eventsByDay[Fmt.dayKey(selected)] ?? const [],
+                    tasks:
+                        tasksByDay[Fmt.dayKey(selected)] ?? const <TaskItem>[],
+                    now: home.now,
+                  ),
                   PlanView.yil => _YearView(
-                      year: selected.year,
-                      eventsByDay: eventsByDay,
-                      onPickMonth: (m) => setState(() {
-                        _selected = DateTime(selected.year, m, 1);
-                        _view = PlanView.ay;
-                      }),
-                    ),
+                    year: selected.year,
+                    eventsByDay: eventsByDay,
+                    onPickMonth: (m) => setState(() {
+                      _selected = DateTime(selected.year, m, 1);
+                      _view = PlanView.ay;
+                    }),
+                  ),
                 },
                 if (carried.isNotEmpty && _view == PlanView.gun) ...[
                   const SizedBox(height: 12),
                   _CarriedCard(
                     count: carried.length,
-                    onCarry: () async {
-                      final repo = await ref.read(repoProvider.future);
-                      final moved = await repo.carryOverToToday(home.now);
-                      ref.refreshAll();
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('$moved görev bugüne alındı')),
-                      );
-                    },
+                    onCarry: () => runRepoAction(
+                      context,
+                      (repo) => repo.carryOverToToday(home.now),
+                      toast: 'Taşınan görevler bugüne alındı',
+                      undoLabel: 'Görevler bugüne alındı',
+                    ),
                   ),
                 ],
               ],
@@ -158,7 +170,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                     ),
                   ],
                 ),
-                child: ExcludeSemantics(child: Icon(Icons.add_rounded, color: p.onAccent, size: 30)),
+                child: ExcludeSemantics(
+                  child: Icon(Icons.add_rounded, color: p.onAccent, size: 30),
+                ),
               ),
             ),
           ),
@@ -171,7 +185,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 // ───────────────────────── Segment ─────────────────────────
 
 class _Segmented extends StatelessWidget {
-  const _Segmented({required this.options, required this.index, required this.onSelect});
+  const _Segmented({
+    required this.options,
+    required this.index,
+    required this.onSelect,
+  });
 
   final List<String> options;
   final int index;
@@ -187,7 +205,12 @@ class _Segmented extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: p.cardBorder),
         boxShadow: [
-          BoxShadow(color: p.shadow, blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -8),
+          BoxShadow(
+            color: p.shadow,
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+            spreadRadius: -8,
+          ),
         ],
       ),
       child: Row(
@@ -205,7 +228,9 @@ class _Segmented extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: i == index ? Colors.white : Colors.transparent,
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: i == index && Theme.of(context).brightness == Brightness.light
+                    boxShadow:
+                        i == index &&
+                            Theme.of(context).brightness == Brightness.light
                         ? [
                             BoxShadow(
                               color: const Color(0x1F0B6CE1),
@@ -220,7 +245,9 @@ class _Segmented extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 13.5,
-                      fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: i == index
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: i == index ? p.accent : p.textDim,
                     ),
                   ),
@@ -236,7 +263,11 @@ class _Segmented extends StatelessWidget {
 // ───────────────────────── Hafta şeridi ─────────────────────────
 
 class _WeekStrip extends StatelessWidget {
-  const _WeekStrip({required this.selected, required this.today, required this.onSelect});
+  const _WeekStrip({
+    required this.selected,
+    required this.today,
+    required this.onSelect,
+  });
 
   final DateTime selected;
   final DateTime today;
@@ -277,7 +308,9 @@ class _WeekStrip extends StatelessWidget {
                                 fontFamily: 'Inter',
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
-                                color: isSel ? p.onAccent.withValues(alpha: 0.85) : p.textDim,
+                                color: isSel
+                                    ? p.onAccent.withValues(alpha: 0.85)
+                                    : p.textDim,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -287,7 +320,9 @@ class _WeekStrip extends StatelessWidget {
                                 fontFamily: 'Inter',
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: isSel ? p.onAccent : (isToday ? p.accent : p.text),
+                                color: isSel
+                                    ? p.onAccent
+                                    : (isToday ? p.accent : p.text),
                               ),
                             ),
                           ],
@@ -306,8 +341,13 @@ class _WeekStrip extends StatelessWidget {
 
 // ───────────────────────── Gün görünümü ─────────────────────────
 
-class _DayAgenda extends StatelessWidget {
-  const _DayAgenda({required this.day, required this.events, required this.tasks, required this.now});
+class _DayAgenda extends ConsumerWidget {
+  const _DayAgenda({
+    required this.day,
+    required this.events,
+    required this.tasks,
+    required this.now,
+  });
 
   final DateTime day;
   final List<EventItem> events;
@@ -315,7 +355,7 @@ class _DayAgenda extends StatelessWidget {
   final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,33 +366,63 @@ class _DayAgenda extends StatelessWidget {
             children: [
               SectionRow(
                 Fmt.isSameDay(day, now) ? 'Bugün' : Fmt.longDate(day),
-                trailing: Pill('${events.length} etkinlik'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Pill('${events.length} etkinlik'),
+                    const SizedBox(width: 6),
+                    Pill(
+                      'Ekle',
+                      icon: Icons.add_rounded,
+                      onTap: () => showEventForm(context, initialDate: day),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               if (events.isEmpty)
                 const EmptyHint('Bu gün için etkinlik yok.')
               else
                 for (final e in events)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    child: Row(
-                      children: [
-                        SizedBox(width: 46, child: Text(Fmt.time(e.startAt), style: AppText.time(p))),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(e.title, style: AppText.cardTitle(p), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              Text(
-                                '${Fmt.time(e.startAt)}–${Fmt.time(e.endAt)}${(e.location ?? '').trim().isEmpty ? '' : ' · ${e.location}'}',
-                                style: AppText.caption(p),
-                              ),
-                            ],
+                  Pressable(
+                    scale: 0.99,
+                    onTap: () => showEventForm(context, existing: e),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 46,
+                            child: Text(
+                              Fmt.time(e.startAt),
+                              style: AppText.time(p),
+                            ),
                           ),
-                        ),
-                        Pill(e.kind == 'other' ? Fmt.duration(e.duration) : kindLabel(e.kind)),
-                      ],
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  e.title,
+                                  style: AppText.cardTitle(p),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  '${Fmt.time(e.startAt)}–${Fmt.time(e.endAt)}${(e.location ?? '').trim().isEmpty ? '' : ' · ${e.location}'}',
+                                  style: AppText.caption(p),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Pill(
+                            e.kind == 'other'
+                                ? Fmt.duration(e.duration)
+                                : kindLabel(e.kind),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
             ],
@@ -364,30 +434,82 @@ class _DayAgenda extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SectionRow('Bu günün görevleri', trailing: Pill('${tasks.where((t) => t.done).length}/${tasks.length}')),
+                SectionRow(
+                  'Bu günün görevleri',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Pill(
+                        '${tasks.where((t) => t.done).length}/${tasks.length}',
+                      ),
+                      const SizedBox(width: 6),
+                      Pill(
+                        'Ekle',
+                        icon: Icons.add_rounded,
+                        onTap: () => showTaskForm(context, initialDate: day),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 8),
                 for (final t in tasks)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 7),
                     child: Row(
                       children: [
-                        CheckSquare(done: t.done, size: 22, radius: 7),
+                        Pressable(
+                          onTap: () => toggleTaskById(ref, t.id, !t.done),
+                          child: CheckSquare(done: t.done, size: 22, radius: 7),
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            t.title,
-                            style: AppText.cardTitle(p).copyWith(
-                              color: t.done ? p.textDim : p.text,
-                              decoration: t.done ? TextDecoration.lineThrough : null,
+                          child: Pressable(
+                            scale: 0.99,
+                            onTap: () => showTaskForm(context, existing: t),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    t.title,
+                                    style: AppText.cardTitle(p).copyWith(
+                                      color: t.done ? p.textDim : p.text,
+                                      decoration: t.done
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (t.estimateMin != null)
+                                  Pill('${t.estimateMin} dk'),
+                              ],
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (t.estimateMin != null) Pill('${t.estimateMin} dk'),
                       ],
                     ),
                   ),
+              ],
+            ),
+          ),
+        ] else ...[
+          const SizedBox(height: 12),
+          GlassCard(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Bu güne henüz görev eklenmedi.',
+                    style: AppText.caption(p),
+                  ),
+                ),
+                Pill(
+                  'Görev ekle',
+                  icon: Icons.add_rounded,
+                  onTap: () => showTaskForm(context, initialDate: day),
+                ),
               ],
             ),
           ),
@@ -420,65 +542,104 @@ class _WeekAgenda extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < 7; i++)
-          Builder(builder: (context) {
-            final d = DateTime(weekStart.year, weekStart.month, weekStart.day + i);
-            final events = eventsByDay[Fmt.dayKey(d)] ?? const <EventItem>[];
-            final tasks = (tasksByDay[Fmt.dayKey(d)] ?? const <TaskItem>[]).where((t) => !t.done).toList();
-            final isToday = Fmt.isSameDay(d, now);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: GlassCard(
-                radius: 22,
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                onTap: () => onPickDay(d),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          DateFormat('EEEE', 'tr_TR').format(d),
-                          style: AppText.cardTitle(p).copyWith(color: isToday ? p.accent : p.text),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(Fmt.shortDate(d), style: AppText.caption(p)),
-                        const Spacer(),
-                        if (events.isNotEmpty) Pill('${events.length} etkinlik'),
-                      ],
-                    ),
-                    if (events.isEmpty && tasks.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text('Boş gün', style: AppText.caption(p)),
+          Builder(
+            builder: (context) {
+              final d = DateTime(
+                weekStart.year,
+                weekStart.month,
+                weekStart.day + i,
+              );
+              final events = eventsByDay[Fmt.dayKey(d)] ?? const <EventItem>[];
+              final tasks = (tasksByDay[Fmt.dayKey(d)] ?? const <TaskItem>[])
+                  .where((t) => !t.done)
+                  .toList();
+              final isToday = Fmt.isSameDay(d, now);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: GlassCard(
+                  radius: 22,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  onTap: () => onPickDay(d),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            DateFormat('EEEE', 'tr_TR').format(d),
+                            style: AppText.cardTitle(p)
+                                .copyWith(color: isToday ? p.accent : p.text),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(Fmt.shortDate(d), style: AppText.caption(p)),
+                          const Spacer(),
+                          if (events.isNotEmpty)
+                            Pill('${events.length} etkinlik'),
+                        ],
                       ),
-                    for (final e in events)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Row(
-                          children: [
-                            SizedBox(width: 42, child: Text(Fmt.time(e.startAt), style: AppText.time(p))),
-                            Expanded(child: Text(e.title, style: AppText.body(p), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                            const SizedBox(width: 8),
-                            Pill(e.kind == 'other' ? Fmt.duration(e.duration) : kindLabel(e.kind)),
-                          ],
+                      if (events.isEmpty && tasks.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text('Boş gün', style: AppText.caption(p)),
                         ),
-                      ),
-                    for (final t in tasks)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Row(
-                          children: [
-                            Icon(Icons.radio_button_unchecked_rounded, size: 15, color: p.textDim),
-                            const SizedBox(width: 6),
-                            Expanded(child: Text(t.title, style: AppText.label(p).copyWith(color: p.text), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                          ],
+                      for (final e in events)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 42,
+                                child: Text(
+                                  Fmt.time(e.startAt),
+                                  style: AppText.time(p),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  e.title,
+                                  style: AppText.body(p),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Pill(
+                                e.kind == 'other'
+                                    ? Fmt.duration(e.duration)
+                                    : kindLabel(e.kind),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                      for (final t in tasks)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.radio_button_unchecked_rounded,
+                                size: 15,
+                                color: p.textDim,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  t.title,
+                                  style: AppText.label(p)
+                                      .copyWith(color: p.text),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }),
+              );
+            },
+          ),
       ],
     );
   }
@@ -541,7 +702,9 @@ class _MonthView extends StatelessWidget {
                 ),
                 itemBuilder: (context, i) {
                   final dayNum = i - leading + 1;
-                  if (dayNum < 1 || dayNum > daysInMonth) return const SizedBox.shrink();
+                  if (dayNum < 1 || dayNum > daysInMonth) {
+                    return const SizedBox.shrink();
+                  }
                   final d = DateTime(month.year, month.month, dayNum);
                   final isSel = Fmt.isSameDay(d, selected);
                   final isToday = Fmt.isSameDay(d, today);
@@ -565,8 +728,12 @@ class _MonthView extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 13.5,
-                              fontWeight: isToday || isSel ? FontWeight.w800 : FontWeight.w500,
-                              color: isSel ? p.onAccent : (isToday ? p.accent : p.text),
+                              fontWeight: isToday || isSel
+                                  ? FontWeight.w800
+                                  : FontWeight.w500,
+                              color: isSel
+                                  ? p.onAccent
+                                  : (isToday ? p.accent : p.text),
                             ),
                           ),
                         ),
@@ -575,7 +742,11 @@ class _MonthView extends StatelessWidget {
                           width: 4,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: has ? (isSel ? p.accent : p.accent.withValues(alpha: 0.6)) : Colors.transparent,
+                            color: has
+                                ? (isSel
+                                      ? p.accent
+                                      : p.accent.withValues(alpha: 0.6))
+                                : Colors.transparent,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -597,7 +768,11 @@ class _MonthView extends StatelessWidget {
 // ───────────────────────── Yıl görünümü ─────────────────────────
 
 class _YearView extends StatelessWidget {
-  const _YearView({required this.year, required this.eventsByDay, required this.onPickMonth});
+  const _YearView({
+    required this.year,
+    required this.eventsByDay,
+    required this.onPickMonth,
+  });
 
   final int year;
   final Map<String, List<EventItem>> eventsByDay;
@@ -611,7 +786,10 @@ class _YearView extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text('$year', style: AppText.pageTitle(p).copyWith(fontSize: 26)),
+          child: Text(
+            '$year',
+            style: AppText.pageTitle(p).copyWith(fontSize: 26),
+          ),
         ),
         GridView.builder(
           shrinkWrap: true,
@@ -679,7 +857,12 @@ class _CarriedCard extends StatelessWidget {
               ],
             ),
           ),
-          Pill('Bugüne al', onTap: onCarry, padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8), fontSize: 13),
+          Pill(
+            'Bugüne al',
+            onTap: onCarry,
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            fontSize: 13,
+          ),
         ],
       ),
     );

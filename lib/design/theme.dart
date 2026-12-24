@@ -1,6 +1,4 @@
-import 'dart:ui' show FontFeature;
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
@@ -125,7 +123,9 @@ ThemeData buildTheme(AppPalette pal, Brightness brightness) {
     ),
     extensions: [pal],
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: isDark ? const Color(0xFF2A2F3A) : const Color(0xFF14191F),
+      backgroundColor: isDark
+          ? const Color(0xFF2A2F3A)
+          : const Color(0xFF14191F),
       contentTextStyle: const TextStyle(
         fontFamily: 'Inter',
         fontSize: 14,

@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 import 'tokens.dart';
@@ -301,7 +301,12 @@ class ProgressLine extends StatelessWidget {
 
 /// Görev/alışkanlık için yuvarlatılmış onay kutusu.
 class CheckSquare extends StatelessWidget {
-  const CheckSquare({super.key, required this.done, this.size = 24, this.radius = 8});
+  const CheckSquare({
+    super.key,
+    required this.done,
+    this.size = 24,
+    this.radius = 8,
+  });
 
   final bool done;
   final double size;
@@ -359,14 +364,20 @@ class SectionRow extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
   }
 }
 
 class LetterAvatar extends StatelessWidget {
-  const LetterAvatar(this.letter, {super.key, this.size = 44, this.onTap, this.semanticLabel});
+  const LetterAvatar(
+    this.letter, {
+    super.key,
+    this.size = 44,
+    this.onTap,
+    this.semanticLabel,
+  });
 
   final String letter;
   final double size;
@@ -416,14 +427,24 @@ class LetterAvatar extends StatelessWidget {
               ),
             ),
     );
-    final tappable = onTap == null ? avatar : Pressable(onTap: onTap, child: avatar);
+    final tappable = onTap == null
+        ? avatar
+        : Pressable(onTap: onTap, child: avatar);
     if (semanticLabel == null) return tappable;
-    return Semantics(label: semanticLabel, button: onTap != null, child: tappable);
+    return Semantics(
+      label: semanticLabel,
+      button: onTap != null,
+      child: tappable,
+    );
   }
 }
 
 class EmptyHint extends StatelessWidget {
-  const EmptyHint(this.text, {super.key, this.icon = Icons.check_circle_outline_rounded});
+  const EmptyHint(
+    this.text, {
+    super.key,
+    this.icon = Icons.check_circle_outline_rounded,
+  });
 
   final String text;
   final IconData icon;
@@ -460,11 +481,8 @@ Future<T?> showGlassSheet<T>({
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x33101828),
-    builder: (ctx) => _GlassSheet(
-      title: title,
-      subtitle: subtitle,
-      child: builder(ctx),
-    ),
+    builder: (ctx) =>
+        _GlassSheet(title: title, subtitle: subtitle, child: builder(ctx)),
   );
 }
 
@@ -522,7 +540,10 @@ class _GlassSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, style: AppText.pageTitle(p).copyWith(fontSize: 24)),
+                          Text(
+                            title,
+                            style: AppText.pageTitle(p).copyWith(fontSize: 24),
+                          ),
                           if (subtitle != null) ...[
                             const SizedBox(height: 4),
                             Text(subtitle!, style: AppText.label(p)),
@@ -539,7 +560,11 @@ class _GlassSheet extends StatelessWidget {
                           color: p.accentSoft,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.close_rounded, size: 18, color: p.accent),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: p.accent,
+                        ),
                       ),
                     ),
                   ],
@@ -619,7 +644,7 @@ class GlassField extends StatelessWidget {
               ),
             ),
           ),
-          if (suffix != null) suffix!,
+          ?suffix,
         ],
       ),
     );

@@ -306,28 +306,30 @@ class DashboardWidgets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [
-  Workspaces,
-  AppSettings,
-  EntityLinks,
-  Activities,
-  Tasks,
-  CalendarEvents,
-  Habits,
-  HabitLogs,
-  Notes,
-  NoteLinks,
-  Accounts,
-  FinanceTransactions,
-  SavingsGoals,
-  Debts,
-  Projects,
-  Milestones,
-  Goals,
-  Contacts,
-  DashboardProfiles,
-  DashboardWidgets,
-])
+@DriftDatabase(
+  tables: [
+    Workspaces,
+    AppSettings,
+    EntityLinks,
+    Activities,
+    Tasks,
+    CalendarEvents,
+    Habits,
+    HabitLogs,
+    Notes,
+    NoteLinks,
+    Accounts,
+    FinanceTransactions,
+    SavingsGoals,
+    Debts,
+    Projects,
+    Milestones,
+    Goals,
+    Contacts,
+    DashboardProfiles,
+    DashboardWidgets,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 

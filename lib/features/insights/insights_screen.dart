@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -19,7 +19,11 @@ class InsightsScreen extends ConsumerWidget {
     final home = async.value;
     if (home == null) {
       return Center(
-        child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accent)),
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2.4, color: p.accent),
+        ),
       );
     }
     final now = home.now;
@@ -28,23 +32,40 @@ class InsightsScreen extends ConsumerWidget {
     final briefing = engine.briefing();
 
     final monthDone = home.tasks
-        .where((t) => t.done && t.doneAt != null && t.doneAt!.year == now.year && t.doneAt!.month == now.month)
+        .where(
+          (t) =>
+              t.done &&
+              t.doneAt != null &&
+              t.doneAt!.year == now.year &&
+              t.doneAt!.month == now.month,
+        )
         .length;
     final openTasks = home.tasks.where((t) => !t.done).length;
     final habitAvg = home.habits.isEmpty
         ? 0.0
-        : home.habits.fold<int>(0, (s, h) => s + h.last7.where((d) => d).length) / (home.habits.length * 7);
+        : home.habits.fold<int>(
+                0,
+                (s, h) => s + h.last7.where((d) => d).length,
+              ) /
+              (home.habits.length * 7);
     final doneHabitsToday = home.habits.where((h) => h.doneToday).length;
     final goals = home.goals;
     final goalAvg = engine.goalsAverage();
     final bestGoal = goals.isEmpty
         ? null
-        : (List<GoalItem>.of(goals)..sort((a, b) => b.progress.compareTo(a.progress))).first;
+        : (List<GoalItem>.of(
+            goals,
+          )..sort((a, b) => b.progress.compareTo(a.progress))).first;
 
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 14, 20, 118 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          14,
+          20,
+          118 + MediaQuery.of(context).padding.bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -60,11 +81,17 @@ class InsightsScreen extends ConsumerWidget {
             GlassCard(
               child: Row(
                 children: [
-                  Expanded(child: _ProgressCol(label: 'Günlük', value: o.progress)),
+                  Expanded(
+                    child: _ProgressCol(label: 'Günlük', value: o.progress),
+                  ),
                   const SizedBox(width: 16),
-                  Expanded(child: _ProgressCol(label: 'Haftalık', value: o.weekly)),
+                  Expanded(
+                    child: _ProgressCol(label: 'Haftalık', value: o.weekly),
+                  ),
                   const SizedBox(width: 16),
-                  Expanded(child: _ProgressCol(label: 'Aylık', value: o.monthly)),
+                  Expanded(
+                    child: _ProgressCol(label: 'Aylık', value: o.monthly),
+                  ),
                 ],
               ),
             ),
@@ -75,10 +102,7 @@ class InsightsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SectionRow(
-                    'Günlük brifing',
-                    trailing: Pill(o.statusLabel),
-                  ),
+                  SectionRow('Günlük brifing', trailing: Pill(o.statusLabel)),
                   const SizedBox(height: 10),
                   for (final line in briefing.lines)
                     Padding(
@@ -91,11 +115,20 @@ class InsightsScreen extends ConsumerWidget {
                             child: Container(
                               width: 5,
                               height: 5,
-                              decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
+                              decoration: BoxDecoration(
+                                color: p.accent,
+                                shape: BoxShape.circle,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
-                          Expanded(child: Text(line, style: AppText.body(p).copyWith(fontSize: 14.5, height: 1.4))),
+                          Expanded(
+                            child: Text(
+                              line,
+                              style: AppText.body(p)
+                                  .copyWith(fontSize: 14.5, height: 1.4),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -165,18 +198,21 @@ class InsightsScreen extends ConsumerWidget {
                   _ReviewRow(
                     icon: Icons.savings_outlined,
                     title: 'Finans',
-                    text: 'Bu ay ${Fmt.money(home.finance.incomeMinor)} gelir, ${Fmt.money(home.finance.expenseMinor)} gider; '
+                    text:
+                        'Bu ay ${Fmt.money(home.finance.incomeMinor)} gelir, ${Fmt.money(home.finance.expenseMinor)} gider; '
                         '${home.finance.savingsMinor >= 0 ? '${Fmt.money(home.finance.savingsMinor)} biriktirdin' : '${Fmt.money(-home.finance.savingsMinor)} açık verdin'}.',
                   ),
                   _ReviewRow(
                     icon: Icons.task_alt_rounded,
                     title: 'Üretkenlik',
-                    text: 'Bu ay $monthDone görev tamamladın; şu an $openTasks açık görevin var.',
+                    text:
+                        'Bu ay $monthDone görev tamamladın; şu an $openTasks açık görevin var.',
                   ),
                   _ReviewRow(
                     icon: Icons.favorite_outline_rounded,
                     title: 'Sağlık & alışkanlıklar',
-                    text: 'Bugün $doneHabitsToday/${home.habits.length} alışkanlık tamamlandı; son 7 günde ortalama devamlılık ${Fmt.percent(habitAvg)}.',
+                    text:
+                        'Bugün $doneHabitsToday/${home.habits.length} alışkanlık tamamlandı; son 7 günde ortalama devamlılık ${Fmt.percent(habitAvg)}.',
                   ),
                   _ReviewRow(
                     icon: Icons.flag_outlined,
@@ -197,7 +233,13 @@ class InsightsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SectionRow('Hedefler', trailing: Text('${goals.length} hedef', style: AppText.caption(p))),
+                    SectionRow(
+                      'Hedefler',
+                      trailing: Text(
+                        '${goals.length} hedef',
+                        style: AppText.caption(p),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     for (var i = 0; i < goals.length; i++) ...[
                       if (i > 0) const SizedBox(height: 14),
@@ -215,21 +257,33 @@ class InsightsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SectionRow('Alışkanlık performansı', trailing: Text('son 7 gün', style: AppText.caption(p))),
+                    SectionRow(
+                      'Alışkanlık performansı',
+                      trailing: Text('son 7 gün', style: AppText.caption(p)),
+                    ),
                     const SizedBox(height: 10),
                     for (final h in home.habits)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
                           children: [
-                            Expanded(child: Text(h.name, style: AppText.body(p))),
+                            Expanded(
+                              child: Text(h.name, style: AppText.body(p)),
+                            ),
                             if (h.streak > 0) ...[
-                              Text('${h.streak} gün seri', style: AppText.caption(p)),
+                              Text(
+                                '${h.streak} gün seri',
+                                style: AppText.caption(p),
+                              ),
                               const SizedBox(width: 10),
                             ],
                             Text(
                               '${h.last7.where((d) => d).length}/7',
-                              style: AppText.value(p, size: 15, color: p.accent),
+                              style: AppText.value(
+                                p,
+                                size: 15,
+                                color: p.accent,
+                              ),
                             ),
                           ],
                         ),
@@ -258,7 +312,14 @@ class _ProgressCol extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(label, style: AppText.caption(p), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Expanded(
+              child: Text(
+                label,
+                style: AppText.caption(p),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             Text(Fmt.percent(value), style: AppText.value(p, size: 15)),
           ],
         ),
@@ -270,7 +331,12 @@ class _ProgressCol extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value, required this.sub, required this.color});
+  const _StatTile({
+    required this.label,
+    required this.value,
+    required this.sub,
+    required this.color,
+  });
 
   final String label;
   final String value;
@@ -286,7 +352,12 @@ class _StatTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppText.caption(p), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            label,
+            style: AppText.caption(p),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -302,7 +373,12 @@ class _StatTile extends StatelessWidget {
 }
 
 class _ReviewRow extends StatelessWidget {
-  const _ReviewRow({required this.icon, required this.title, required this.text, this.last = false});
+  const _ReviewRow({
+    required this.icon,
+    required this.title,
+    required this.text,
+    this.last = false,
+  });
 
   final IconData icon;
   final String title;
@@ -320,7 +396,10 @@ class _ReviewRow extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(11)),
+            decoration: BoxDecoration(
+              color: p.accentSoft,
+              borderRadius: BorderRadius.circular(11),
+            ),
             child: Icon(icon, size: 17, color: p.accent),
           ),
           const SizedBox(width: 12),
@@ -364,9 +443,19 @@ class _GoalLine extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(goal.title, style: AppText.cardTitle(p), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Expanded(
+              child: Text(
+                goal.title,
+                style: AppText.cardTitle(p),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             const SizedBox(width: 8),
-            Text(Fmt.percent(goal.progress / 100), style: AppText.value(p, size: 16)),
+            Text(
+              Fmt.percent(goal.progress / 100),
+              style: AppText.value(p, size: 16),
+            ),
           ],
         ),
         const SizedBox(height: 7),
@@ -374,10 +463,17 @@ class _GoalLine extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: [
-            Pill(_horizon, padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), fontSize: 11),
+            Pill(
+              _horizon,
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              fontSize: 11,
+            ),
             const Spacer(),
             if (goal.targetDate != null)
-              Text(Fmt.daysFromNow(goal.targetDate!, now), style: AppText.caption(p)),
+              Text(
+                Fmt.daysFromNow(goal.targetDate!, now),
+                style: AppText.caption(p),
+              ),
           ],
         ),
       ],

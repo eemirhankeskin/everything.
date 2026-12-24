@@ -6,12 +6,15 @@ Tek uygulamada günlük planlama, görevler, takvim, alışkanlıklar, notlar, f
 
 ## Özellikler (Milestone 1)
 
-- **Ana** — tarih/selamlama başlığı, arama, bildirim merkezi, **Günün özeti**, **Günüm** (yaklaşan etkinlikler), **Öncelikli görevler** (tamamlananlar en alta iner), **Yaşam özeti**, **Alışkanlıklar** (tek dokunuş + haftalık noktalar), **Projeler**, **Yaklaşanlar**, **Günlük brifing** (kural tabanlı `InsightsEngine`), **Son notlar**.
-- **Takvim** — Gün / Hafta / Ay / Yıl görünümleri, hafta şeridi, "Bugün", gecikmiş görevleri "Bugüne al" kartı.
-- **Alan** — tüm modüller tek ızgarada (Görevler, Takvim, Alışkanlıklar, Notlar, Finans, Projeler, Hedefler, Analiz) + satır içi arama, not ve hedef oluşturma; **Finans** ve **Projeler** bu sekmenin alt sayfalarıdır (alt bar görünür kalır).
+- **Ana** — tarih/selamlama başlığı, arama, bildirim merkezi, **Günün özeti**, **Günüm** (yaklaşan etkinlikler; dokununca düzenle/sil), **Öncelikli görevler** (tamamlananlar en alta iner), **Yaşam özeti**, **Alışkanlıklar** (tek dokunuş + haftalık noktalar; "Düzenle" ile yönet), **Projeler**, **Yaklaşanlar**, **Günlük brifing** (kural tabanlı `InsightsEngine`), **Son notlar** (dokununca not editörü açılır).
+- **Takvim** — Gün / Hafta / Ay / Yıl görünümleri, hafta şeridi, "Bugün", gecikmiş görevleri "Bugüne al" kartı (geri alınabilir); gün ajandasındaki etkinlik ve görevlere dokununca düzenleme/silme.
+- **Alan** — tüm modüller tek ızgarada (Görevler, Takvim, Alışkanlıklar, Notlar, Finans, Projeler, Hedefler, Analiz) + satır içi arama; **Notlar** (başlık, içerik, klasör, sabitleme) ve **Hedefler** (ufuk, kategori, ilerleme kaydırıcısı, hedef tarih) oluşturma/düzenleme/silme; **Finans** ve **Projeler** bu sekmenin alt sayfalarıdır (alt bar görünür kalır).
+- **Finans** — net servet, gelir/gider grafiği, hesaplar (ekle/düzenle/sil), işlemler (gelir/gider ekle, düzenle, sil; hesap bakiyesi otomatik düzeltilir), borçlar ve yaklaşan ödemeler, birikim hedefleri.
+- **Projeler** — proje ekle/düzenle/sil, ilerleme kaydırıcısı, kilometre taşları (ekle, tamamla, düzenle, sil) ve projeye bağlı görevler.
 - **Analiz** — günlük/haftalık/aylık tamamlama oranları, brifing, istatistikler, aylık değerlendirme, hedef ilerlemeleri, alışkanlık performansı.
-- **Profil** — isim, tema (Sistem / Açık / Koyu), 4 dashboard profili (Günlük, İş, Finans, Kişisel), modül yol haritası, demo verisi yönetimi (temizle / yeniden yükle).
-- **Hızlı ekle** — Görev, Etkinlik, Not, Gelir/Gider, Alışkanlık formları; her kayıt ilgili modüle anında yansır.
+- **Profil** — isim, tema (Sistem / Açık / Koyu), 4 dashboard profili (Günlük, İş, Finans, Kişisel), modül yol haritası, demo verisi yönetimi (temizle / yeniden yükle — ikisi de geri alınabilir), **yedekleme** (JSON indir / yedekten geri yükle).
+- **Hızlı ekle** — Görev, Etkinlik, Not, Gelir/Gider, Alışkanlık formları; her kayıt ilgili modüle anında yansır. Tüm formlar düzenleme ve silme destekler.
+- **Geri al** — her yazma işlemi (ekleme, güncelleme, silme, işaretleme, taşıma, yedek geri yükleme, demo temizleme) oturum boyunca bellekte tutulan anlık görüntülerle geri alınabilir; silme bildirimlerinde "Geri al" düğmesi çıkar (en fazla 25 adım).
 - **Dashboard kişiselleştirme** — bileşenleri sürükleyerek sırala, göz ile gizle, boyut seç (bileşene göre geniş / uzun / büyük; dar ekranda hepsi tek sütun).
 - **Global arama** — görev, not, etkinlik, proje, hedef ve hesaplarda gruplu sonuçlar.
 
@@ -19,7 +22,7 @@ Tek uygulamada günlük planlama, görevler, takvim, alışkanlıklar, notlar, f
 
 | Katman | Seçim |
 | --- | --- |
-| UI | Flutter 3.50 / Dart 3.14, Material 3, Inter + InterDisplay |
+| UI | Flutter 3.50 / Dart 3.14, `material_ui` + `cupertino_ui`, Inter + InterDisplay |
 | Durum | Riverpod 3 (`FutureProvider`, `dataVersionProvider` ile yenileme) |
 | Yönlendirme | go_router 18 (`StatefulShellRoute.indexedStack`, 5 sekme) |
 | Veri | Drift 2 (SQLite) — web'de `sqlite3.wasm` + IndexedDB (`everything`), mobilde dosya tabanlı SQLite |
@@ -30,10 +33,11 @@ Tek uygulamada günlük planlama, görevler, takvim, alışkanlıklar, notlar, f
 ```
 lib/
   app/        # router, kabuk (yüzen alt bar / cam sidebar), tema modu, provider'lar
-  data/       # Drift şeması (db.dart), modeller, sorgular ve mutasyonlar (repo.dart), demo verisi (seed.dart)
+  data/       # Drift şeması (db.dart), modeller, sorgular/mutasyonlar/geri al (repo.dart), demo verisi (seed.dart), JSON yedek (backup.dart, backup_io*.dart)
   domain/     # InsightsEngine (özet, brifing, öncelik sıralaması), Türkçe biçimlendiriciler
   design/     # renk token'ları, tipografi, ortak bileşenler (GlassCard, Pill, showGlassSheet…)
-  features/   # home, plan, workspace, finance, projects, insights, profile, shared (quick_add, search_sheet)
+  features/   # home, plan, workspace, finance, projects, insights, profile, shared (quick_add, actions, search_sheet)
+test/         # biçim, yedek, repo (CRUD/geri al/bakiye), analiz motoru, widget testleri
 ```
 
 - **Tasarım dili**: buz mavisi palet (`#EEF1F8 → #F3F6FB → #DEE6F3`), vurgu `#0B6CE1`, kart `#F6F7FB`; köşe yarıçapları kart 26 / karo 24 / çip 999 / nav 40 / gün 16 / sayfa 30. **iPhone 13 hedefi: 390×844 pt**, çentik üst 47 pt / ev göstergesi alt 34 pt güvenli alan.
@@ -56,9 +60,25 @@ python tool\serve.py             # derlenmiş sürümü önbelleksiz sun: http:/
 dart run build_runner build --delete-conflicting-outputs
 ```
 
+### Test ve CI
+
+```powershell
+flutter analyze                  # sıfır uyarı
+flutter test                     # 45 test: biçim, yedek, repo CRUD/geri al/bakiye, analiz, widget
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) her `main` push'unda ve pull request'te `flutter analyze`, `flutter test` ve `flutter build web --release` çalıştırır.
+
 ### iOS notu
 
-Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode gerekir; Windows'ta web hedefiyle önizleme yapılır. Planlanan yol: Codemagic üzerinden imzasız `.ipa` üretimi ve Sideloadly ile cihaza kurulum.
+Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode gerekir; Windows'ta web hedefiyle önizleme yapılır. `codemagic.yaml` içindeki **ios-unsigned** iş akışı Codemagic'te (mac_mini_m2) imzasız derleme yapıp `build/ios/iphoneos/Runner-unsigned.ipa` dosyasını artifact olarak üretir; bu `.ipa` Sideloadly ile Apple ID'ni kullanarak cihaza kurulabilir.
+
+### Yedekleme
+
+Profil → **Yedekleme** kartı:
+
+- **Yedeği indir** — tüm veritabanı `everything-yedek-YYYYAAGG-SSDD.json` dosyasına yazılır (`format: "everything.backup"`, `version: 1`, `tables` altında 20 tablo). Web'de tarayıcı indirmesi, mobilde belgeler klasöründeki `yedekler/` dizini + paylaşım sayfası kullanılır.
+- **Yedekten geri yükle** — JSON dosyası seçilir, içerik doğrulanır ve özet önizlemesi gösterilir; onaylanınca mevcut verilerin yerine yazılır. Geri yükleme geri alınabilir ("Geri al" bildirimi). Geçersiz dosyalar Türkçe hata mesajıyla reddedilir.
 
 ### iPhone 13 uyumluluğu
 
@@ -79,4 +99,5 @@ Proje iOS için hazırdır (`ios/`). Derleme ve imzalama için macOS + Xcode ger
 
 - Kişiler, Sağlık, Eğitim modülleri
 - Komut paleti (⌘K) ve FTS5 ile tam metin arama
-- iOS imzasız derleme hattı (Codemagic → Sideloadly)
+- Yerel bildirimler ve tekrarlayan kayıtlar
+- Codemagic imzasız `.ipa` hattının ilk çalıştırması ve iPhone 13'te gerçek cihaz doğrulaması

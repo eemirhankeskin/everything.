@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,25 +30,51 @@ GoRouter buildRouter() {
       // 5 alt sekme: Ana · Takvim · Alan (modüller) · Analiz · Profil
       // Finans ve Projeler "Alan" sekmesinin alt sayfalarıdır; alt bar görünür kalır.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/workspace', builder: (_, _) => const WorkspaceScreen()),
-            GoRoute(path: '/finance', builder: (_, _) => const FinanceScreen()),
-            GoRoute(path: '/projects', builder: (_, _) => const ProjectsScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/insights', builder: (_, _) => const InsightsScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/workspace',
+                builder: (_, _) => const WorkspaceScreen(),
+              ),
+              GoRoute(
+                path: '/finance',
+                builder: (_, _) => const FinanceScreen(),
+              ),
+              GoRoute(
+                path: '/projects',
+                builder: (_, _) => const ProjectsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/insights',
+                builder: (_, _) => const InsightsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -119,8 +147,14 @@ class _AppChrome extends StatelessWidget {
           final mq = MediaQuery.of(context);
           content = MediaQuery(
             data: mq.copyWith(
-              padding: mq.padding.copyWith(top: mq.padding.top + top, bottom: mq.padding.bottom + bottom),
-              viewPadding: mq.viewPadding.copyWith(top: mq.viewPadding.top + top, bottom: mq.viewPadding.bottom + bottom),
+              padding: mq.padding.copyWith(
+                top: mq.padding.top + top,
+                bottom: mq.padding.bottom + bottom,
+              ),
+              viewPadding: mq.viewPadding.copyWith(
+                top: mq.viewPadding.top + top,
+                bottom: mq.viewPadding.bottom + bottom,
+              ),
             ),
             child: child,
           );
@@ -129,8 +163,15 @@ class _AppChrome extends StatelessWidget {
     }
 
     final overlay = dark
-        ? SystemUiOverlayStyle.light.copyWith(statusBarBrightness: Brightness.dark)
-        : SystemUiOverlayStyle.dark.copyWith(statusBarBrightness: Brightness.light);
-    return AnnotatedRegion<SystemUiOverlayStyle>(value: overlay, child: content);
+        ? SystemUiOverlayStyle.light.copyWith(
+            statusBarBrightness: Brightness.dark,
+          )
+        : SystemUiOverlayStyle.dark.copyWith(
+            statusBarBrightness: Brightness.light,
+          );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: content,
+    );
   }
 }

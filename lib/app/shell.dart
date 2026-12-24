@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/haptics.dart';
@@ -16,7 +16,11 @@ class Destination {
 
 const kDestinations = <Destination>[
   Destination('Ana', Icons.home_outlined, Icons.home_rounded),
-  Destination('Takvim', Icons.calendar_today_outlined, Icons.calendar_month_rounded),
+  Destination(
+    'Takvim',
+    Icons.calendar_today_outlined,
+    Icons.calendar_month_rounded,
+  ),
   Destination('Alan', Icons.grid_view_outlined, Icons.grid_view_rounded),
   Destination('Analiz', Icons.query_stats_outlined, Icons.query_stats_rounded),
   Destination('Profil', Icons.person_outline_rounded, Icons.person_rounded),
@@ -37,7 +41,10 @@ class AppShell extends StatelessWidget {
         body: SafeArea(
           child: Row(
             children: [
-              _Sidebar(currentIndex: navigationShell.currentIndex, onSelect: _go),
+              _Sidebar(
+                currentIndex: navigationShell.currentIndex,
+                onSelect: _go,
+              ),
               Expanded(child: navigationShell),
             ],
           ),
@@ -54,7 +61,10 @@ class AppShell extends StatelessWidget {
             left: 14,
             right: 14,
             bottom: 10 + MediaQuery.of(context).padding.bottom,
-            child: _GlassNavBar(currentIndex: navigationShell.currentIndex, onSelect: _go),
+            child: _GlassNavBar(
+              currentIndex: navigationShell.currentIndex,
+              onSelect: _go,
+            ),
           ),
         ],
       ),
@@ -63,7 +73,10 @@ class AppShell extends StatelessWidget {
 
   void _go(int index) {
     if (index != navigationShell.currentIndex) tapHaptic();
-    navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
   }
 }
 
@@ -85,7 +98,9 @@ class _GlassNavBar extends StatelessWidget {
           height: 68,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: (dark ? p.navBg : const Color(0xFFF3F6FC)).withValues(alpha: 0.88),
+            color: (dark ? p.navBg : const Color(0xFFF3F6FC)).withValues(
+              alpha: 0.88,
+            ),
             borderRadius: BorderRadius.circular(AppRadius.nav),
             border: Border.all(
               color: dark ? p.cardBorder : Colors.white.withValues(alpha: 0.85),
@@ -118,7 +133,11 @@ class _GlassNavBar extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.destination, required this.selected, required this.onTap});
+  const _NavItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
 
   final Destination destination;
   final bool selected;
@@ -143,7 +162,11 @@ class _NavItem extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(selected ? destination.activeIcon : destination.icon, size: 22, color: color),
+              Icon(
+                selected ? destination.activeIcon : destination.icon,
+                size: 22,
+                color: color,
+              ),
               const SizedBox(height: 3),
               Text(
                 destination.label,
@@ -235,7 +258,11 @@ class _Sidebar extends StatelessWidget {
 }
 
 class _SidebarItem extends StatelessWidget {
-  const _SidebarItem({required this.destination, required this.selected, required this.onTap});
+  const _SidebarItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
 
   final Destination destination;
   final bool selected;
@@ -256,7 +283,11 @@ class _SidebarItem extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(selected ? destination.activeIcon : destination.icon, size: 20, color: selected ? p.accent : p.textDim),
+            Icon(
+              selected ? destination.activeIcon : destination.icon,
+              size: 20,
+              color: selected ? p.accent : p.textDim,
+            ),
             const SizedBox(width: 10),
             Text(
               destination.label,

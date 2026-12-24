@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dashboard'a eklenebilecek bileşenlerin kaydı.
 /// Kişiselleştirme ekranı ve ana ekran bu kaydı paylaşır.

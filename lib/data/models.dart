@@ -2,17 +2,19 @@
 /// Drift satırları burada UI dostu tiplere dönüşür.
 library;
 
-import 'package:flutter/material.dart' show IconData;
+import 'package:material_ui/material_ui.dart' show IconData;
 
 class TaskItem {
   const TaskItem({
     required this.id,
     required this.title,
     required this.priority,
+    this.notes = '',
     this.dueAt,
     this.startAt,
     this.doneAt,
     this.done = false,
+    this.projectId,
     this.projectName,
     this.estimateMin,
     this.goalTitle,
@@ -21,10 +23,12 @@ class TaskItem {
   final String id;
   final String title;
   final int priority; // 0 düşük · 1 orta · 2 yüksek
+  final String notes;
   final DateTime? dueAt;
   final DateTime? startAt;
   final DateTime? doneAt;
   final bool done;
+  final String? projectId;
   final String? projectName;
   final int? estimateMin;
   final String? goalTitle;
@@ -38,6 +42,7 @@ class EventItem {
     required this.startAt,
     required this.endAt,
     this.location,
+    this.notes = '',
     this.projectName,
   });
 
@@ -47,6 +52,7 @@ class EventItem {
   final DateTime startAt;
   final DateTime endAt;
   final String? location;
+  final String notes;
   final String? projectName;
 
   Duration get duration => endAt.difference(startAt);
@@ -86,14 +92,58 @@ class AccountItem {
   final int balanceMinor;
 }
 
+class TransactionItem {
+  const TransactionItem({
+    required this.id,
+    required this.kind,
+    required this.category,
+    required this.amountMinor,
+    required this.occurredAt,
+    this.note = '',
+    this.accountId,
+    this.accountName,
+  });
+
+  final String id;
+  final String kind; // income · expense
+  final String category;
+  final int amountMinor;
+  final DateTime occurredAt;
+  final String note;
+  final String? accountId;
+  final String? accountName;
+
+  bool get isIncome => kind == 'income';
+}
+
+class DebtItem {
+  const DebtItem({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.remainingMinor,
+    required this.installmentMinor,
+    required this.dueDay,
+  });
+
+  final String id;
+  final String name;
+  final String kind; // credit_card · loan · installment · personal
+  final int remainingMinor;
+  final int installmentMinor;
+  final int dueDay;
+}
+
 class PaymentItem {
   const PaymentItem({
+    required this.id,
     required this.title,
     required this.dueAt,
     required this.amountMinor,
     required this.kind,
   });
 
+  final String id;
   final String title;
   final DateTime dueAt;
   final int amountMinor;
@@ -115,7 +165,26 @@ class SavingsGoalItem {
   final int currentMinor;
   final DateTime? dueAt;
 
-  double get ratio => targetMinor == 0 ? 0 : (currentMinor / targetMinor).clamp(0, 1);
+  double get ratio =>
+      targetMinor == 0 ? 0 : (currentMinor / targetMinor).clamp(0, 1);
+}
+
+class MilestoneItem {
+  const MilestoneItem({
+    required this.id,
+    required this.projectId,
+    required this.title,
+    this.dueAt,
+    this.done = false,
+    this.sortOrder = 0,
+  });
+
+  final String id;
+  final String projectId;
+  final String title;
+  final DateTime? dueAt;
+  final bool done;
+  final int sortOrder;
 }
 
 class ProjectItem {
@@ -127,8 +196,10 @@ class ProjectItem {
     this.nextMilestoneAt,
     this.dueAt,
     this.description = '',
+    this.status = 'active',
     this.openTasks = 0,
     this.doneTasks = 0,
+    this.milestones = const [],
   });
 
   final String id;
@@ -138,8 +209,10 @@ class ProjectItem {
   final DateTime? nextMilestoneAt;
   final DateTime? dueAt;
   final String description;
+  final String status;
   final int openTasks;
   final int doneTasks;
+  final List<MilestoneItem> milestones;
 }
 
 class GoalItem {
@@ -181,17 +254,27 @@ class NoteItem {
     required this.folder,
     required this.kind,
     required this.updatedAt,
+    this.body = '',
+    this.pinned = false,
+    this.createdAt,
   });
 
   final String id;
   final String title;
+  final String body;
   final String folder;
   final String kind;
+  final bool pinned;
   final DateTime updatedAt;
+  final DateTime? createdAt;
 }
 
 class MonthBar {
-  const MonthBar({required this.month, required this.incomeMinor, required this.expenseMinor});
+  const MonthBar({
+    required this.month,
+    required this.incomeMinor,
+    required this.expenseMinor,
+  });
 
   final DateTime month;
   final int incomeMinor;
@@ -209,6 +292,8 @@ class FinanceOverview {
     required this.upcomingPayments,
     required this.savingsGoals,
     required this.monthly,
+    this.transactions = const [],
+    this.debts = const [],
   });
 
   final int incomeMinor;
@@ -220,6 +305,8 @@ class FinanceOverview {
   final List<PaymentItem> upcomingPayments;
   final List<SavingsGoalItem> savingsGoals;
   final List<MonthBar> monthly;
+  final List<TransactionItem> transactions;
+  final List<DebtItem> debts;
 
   int get savingsMinor => incomeMinor - expenseMinor;
 }

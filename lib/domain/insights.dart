@@ -59,9 +59,13 @@ class InsightsEngine {
       return when != null && !when.isBefore(from) && when.isBefore(to);
     }
 
-    final completedToday = data.tasks.where((t) => doneOn(t, today, endOfToday)).length;
+    final completedToday = data.tasks
+        .where((t) => doneOn(t, today, endOfToday))
+        .length;
     final openToday = data.tasks
-        .where((t) => !t.done && t.dueAt != null && t.dueAt!.isBefore(endOfToday))
+        .where(
+          (t) => !t.done && t.dueAt != null && t.dueAt!.isBefore(endOfToday),
+        )
         .length;
 
     final total = completedToday + openToday;
@@ -82,19 +86,45 @@ class InsightsEngine {
       status = DayStatus.behind;
     }
 
-    final weekDone = data.tasks.where((t) => t.done && t.doneAt != null && !t.doneAt!.isBefore(weekStart)).length;
+    final weekDone = data.tasks
+        .where(
+          (t) => t.done && t.doneAt != null && !t.doneAt!.isBefore(weekStart),
+        )
+        .length;
     final weekOpen = data.tasks
-        .where((t) => !t.done && t.dueAt != null && !t.dueAt!.isBefore(weekStart) && t.dueAt!.isBefore(weekStart.add(const Duration(days: 7))))
+        .where(
+          (t) =>
+              !t.done &&
+              t.dueAt != null &&
+              !t.dueAt!.isBefore(weekStart) &&
+              t.dueAt!.isBefore(weekStart.add(const Duration(days: 7))),
+        )
         .length;
-    final weekly = (weekDone + weekOpen) == 0 ? 0.0 : weekDone / (weekDone + weekOpen);
+    final weekly = (weekDone + weekOpen) == 0
+        ? 0.0
+        : weekDone / (weekDone + weekOpen);
 
-    final monthDone = data.tasks.where((t) => t.done && t.doneAt != null && !t.doneAt!.isBefore(monthStart)).length;
+    final monthDone = data.tasks
+        .where(
+          (t) => t.done && t.doneAt != null && !t.doneAt!.isBefore(monthStart),
+        )
+        .length;
     final monthOpen = data.tasks
-        .where((t) => !t.done && t.dueAt != null && !t.dueAt!.isBefore(monthStart) && t.dueAt!.isBefore(DateTime(now.year, now.month + 1, 1)))
+        .where(
+          (t) =>
+              !t.done &&
+              t.dueAt != null &&
+              !t.dueAt!.isBefore(monthStart) &&
+              t.dueAt!.isBefore(DateTime(now.year, now.month + 1, 1)),
+        )
         .length;
-    final monthly = (monthDone + monthOpen) == 0 ? 0.0 : monthDone / (monthDone + monthOpen);
+    final monthly = (monthDone + monthOpen) == 0
+        ? 0.0
+        : monthDone / (monthDone + monthOpen);
 
-    final eventsToday = data.events.where((e) => Fmt.isSameDay(e.startAt, now)).length;
+    final eventsToday = data.events
+        .where((e) => Fmt.isSameDay(e.startAt, now))
+        .length;
 
     return DayOverview(
       completed: completedToday,
@@ -141,8 +171,9 @@ class InsightsEngine {
   }
 
   List<EventItem> todayEvents() {
-    final list = data.events.where((e) => Fmt.isSameDay(e.startAt, now)).toList()
-      ..sort((a, b) => a.startAt.compareTo(b.startAt));
+    final list =
+        data.events.where((e) => Fmt.isSameDay(e.startAt, now)).toList()
+          ..sort((a, b) => a.startAt.compareTo(b.startAt));
     return list;
   }
 
@@ -154,7 +185,9 @@ class InsightsEngine {
 
   double goalsAverage() {
     if (data.goals.isEmpty) return 0;
-    return data.goals.fold<int>(0, (s, g) => s + g.progress) / data.goals.length / 100;
+    return data.goals.fold<int>(0, (s, g) => s + g.progress) /
+        data.goals.length /
+        100;
   }
 
   double habitsRatio() {
@@ -167,7 +200,8 @@ class InsightsEngine {
     return active.take(limit).toList();
   }
 
-  int savingsTargetTotal() => data.finance.savingsGoals.fold(0, (s, g) => s + g.currentMinor);
+  int savingsTargetTotal() =>
+      data.finance.savingsGoals.fold(0, (s, g) => s + g.currentMinor);
 
   Briefing briefing() {
     final o = overview();
@@ -177,7 +211,9 @@ class InsightsEngine {
     if (o.remaining > 0) {
       final top = priorityTasks().where((t) => !t.done).firstOrNull;
       if (top != null) {
-        lines.add('Bugün ${o.remaining} görevin bekliyor; en önemlisi “${top.title}”.');
+        lines.add(
+          'Bugün ${o.remaining} görevin bekliyor; en önemlisi “${top.title}”.',
+        );
       }
     } else if (o.completed > 0) {
       lines.add('Bugün ${o.completed} görevin tamamlandı, açık işin kalmadı.');
@@ -194,17 +230,27 @@ class InsightsEngine {
 
     if (payment != null) {
       final days = payment.dueAt.difference(Fmt.dateOnly(now)).inDays;
-      final when = days == 0 ? 'bugün' : days == 1 ? 'yarın' : '$days gün sonra';
-      lines.add('${payment.title} ödemesi $when (${Fmt.money(payment.amountMinor)}); bu ayki birikimin ${Fmt.money(data.finance.savingsMinor)}.');
+      final when = days == 0
+          ? 'bugün'
+          : days == 1
+          ? 'yarın'
+          : '$days gün sonra';
+      lines.add(
+        '${payment.title} ödemesi $when (${Fmt.money(payment.amountMinor)}); bu ayki birikimin ${Fmt.money(data.finance.savingsMinor)}.',
+      );
     } else if (nextEvent != null) {
-      lines.add('Saat ${Fmt.time(nextEvent.startAt)}’te ${nextEvent.title} var.');
+      lines.add(
+        'Saat ${Fmt.time(nextEvent.startAt)}’te ${nextEvent.title} var.',
+      );
     } else if (o.completed > 0) {
       lines.add('Bu ay ${Fmt.money(data.finance.savingsMinor)} biriktirdin.');
     }
 
     // 3. Hedef / alışkanlık
     if (lines.length < 3 && data.goals.isNotEmpty) {
-      lines.add('Hedeflerinde ortalama %${(goalsAverage() * 100).round()} ilerlemedesin; alışkanlıklarda bugün ${data.habits.where((h) => h.doneToday).length}/${data.habits.length}.');
+      lines.add(
+        'Hedeflerinde ortalama %${(goalsAverage() * 100).round()} ilerlemedesin; alışkanlıklarda bugün ${data.habits.where((h) => h.doneToday).length}/${data.habits.length}.',
+      );
     }
 
     return Briefing(lines: lines.take(3).toList(), generatedAt: now);

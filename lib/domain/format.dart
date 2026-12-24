@@ -35,19 +35,58 @@ class Fmt {
 
   static String number(num value) => _decimal.format(value);
 
+  /// Kullanıcının yazdığı tutarı kuruşa çevirir: "1.250" → 125000, "12,5" → 1250,
+  /// "12.50" → 1250, "₺48.200" → 4820000. Geçersiz veya negatifse null.
+  static int? parseMinor(String input) {
+    final s = input
+        .trim()
+        .replaceAll(' ', '')
+        .replaceAll('\u00A0', '')
+        .replaceAll('₺', '');
+    if (s.isEmpty) return null;
+    final String raw;
+    if (s.contains(',')) {
+      // "1.250,50" → binlik nokta, ondalık virgül
+      raw = s.replaceAll('.', '').replaceAll(',', '.');
+    } else {
+      final parts = s.split('.');
+      // "12.5" / "12.50" ondalık; "1.250" / "1.250.000" binlik ayırıcı
+      raw = (parts.length == 2 && parts[1].length != 3)
+          ? s
+          : s.replaceAll('.', '');
+    }
+    final value = double.tryParse(raw);
+    if (value == null || !value.isFinite || value < 0) return null;
+    return (value * 100).round();
+  }
+
+  /// Düzenleme alanını doldurmak için kuruşu kısa tutara çevirir:
+  /// 125000 → "1.250", 125050 → "1.250,50".
+  static String moneyInput(int minor) {
+    if (minor % 100 == 0) return number(minor ~/ 100);
+    return _moneyWithKurus
+        .format(minor / 100)
+        .replaceAll('₺', '')
+        .replaceAll('\u00A0', '')
+        .trim();
+  }
+
   static String weekdayLetter(DateTime d) => _weekdayShort[d.weekday - 1];
 
   /// "20 Aralık Pazar"
-  static String longDate(DateTime d) => DateFormat('d MMMM EEEE', 'tr_TR').format(d);
+  static String longDate(DateTime d) =>
+      DateFormat('d MMMM EEEE', 'tr_TR').format(d);
 
   /// "Cumartesi, 19 Aralık"
-  static String weekdayDate(DateTime d) => DateFormat('EEEE, d MMMM', 'tr_TR').format(d);
+  static String weekdayDate(DateTime d) =>
+      DateFormat('EEEE, d MMMM', 'tr_TR').format(d);
 
   /// "22 Ara"
   static String shortDate(DateTime d) => DateFormat('d MMM', 'tr_TR').format(d);
 
   /// "Aralık 2026"
-  static String monthYear(DateTime d) => DateFormat('MMMM yyyy', 'tr_TR').format(d);
+  static String monthYear(DateTime d) =>
+      DateFormat('MMMM yyyy', 'tr_TR').format(d);
 
   /// "Aralık"
   static String month(DateTime d) => DateFormat('MMMM', 'tr_TR').format(d);
@@ -83,7 +122,8 @@ class Fmt {
 
   static DateTime startOfMonth(DateTime d) => DateTime(d.year, d.month);
 
-  static DateTime addMonths(DateTime d, int months) => DateTime(d.year, d.month + months, 1);
+  static DateTime addMonths(DateTime d, int months) =>
+      DateTime(d.year, d.month + months, 1);
 
   /// Saat dilimine göre selamlama.
   static String greeting(DateTime now) {

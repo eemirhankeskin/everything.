@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +24,11 @@ String kindLabel(String kind) => switch (kind) {
   _ => 'Diğer',
 };
 
-String priorityLabel(int p) => switch (p) { 2 => 'Yüksek', 1 => 'Orta', _ => 'Düşük' };
+String priorityLabel(int p) => switch (p) {
+  2 => 'Yüksek',
+  1 => 'Orta',
+  _ => 'Düşük',
+};
 
 String ago(DateTime d, DateTime now) {
   final diff = now.difference(d);
@@ -62,9 +66,22 @@ Widget buildDashboardWidget({
   return switch (w.widgetId) {
     'overview' => _OverviewWidget(home: home, engine: engine, size: w.size),
     'my_day' => _MyDayWidget(home: home, engine: engine, size: w.size),
-    'priority_tasks' => _PriorityTasksWidget(home: home, engine: engine, size: w.size),
-    'life_glance' => _LifeGlanceWidget(home: home, engine: engine, variant: variant),
-    'habits' => _HabitsWidget(home: home, engine: engine, size: w.size, variant: variant),
+    'priority_tasks' => _PriorityTasksWidget(
+      home: home,
+      engine: engine,
+      size: w.size,
+    ),
+    'life_glance' => _LifeGlanceWidget(
+      home: home,
+      engine: engine,
+      variant: variant,
+    ),
+    'habits' => _HabitsWidget(
+      home: home,
+      engine: engine,
+      size: w.size,
+      variant: variant,
+    ),
     'projects' => _ProjectsWidget(home: home, engine: engine),
     'upcoming' => _UpcomingWidget(home: home, engine: engine),
     'briefing' => _BriefingWidget(home: home, engine: engine),
@@ -76,7 +93,11 @@ Widget buildDashboardWidget({
 // ───────────────────────── Günün özeti ─────────────────────────
 
 class _OverviewWidget extends StatelessWidget {
-  const _OverviewWidget({required this.home, required this.engine, required this.size});
+  const _OverviewWidget({
+    required this.home,
+    required this.engine,
+    required this.size,
+  });
 
   final HomeData home;
   final InsightsEngine engine;
@@ -110,10 +131,38 @@ class _OverviewWidget extends StatelessWidget {
           // için sütunlar içeriğe göre ağırlıklandırılır.
           Row(
             children: [
-              Expanded(flex: 5, child: _MiniStat(label: 'Tamamlanan', value: '${o.completed}', color: p.success)),
-              Expanded(flex: 3, child: _MiniStat(label: 'Kalan', value: '${o.remaining}', color: p.text)),
-              Expanded(flex: 3, child: _MiniStat(label: 'Etkinlik', value: '${o.events}', color: p.text)),
-              Expanded(flex: 4, child: _MiniStat(label: 'Günlük', value: Fmt.percent(o.progress), color: p.accent)),
+              Expanded(
+                flex: 5,
+                child: _MiniStat(
+                  label: 'Tamamlanan',
+                  value: '${o.completed}',
+                  color: p.success,
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: _MiniStat(
+                  label: 'Kalan',
+                  value: '${o.remaining}',
+                  color: p.text,
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: _MiniStat(
+                  label: 'Etkinlik',
+                  value: '${o.events}',
+                  color: p.text,
+                ),
+              ),
+              Expanded(
+                flex: 4,
+                child: _MiniStat(
+                  label: 'Günlük',
+                  value: Fmt.percent(o.progress),
+                  color: p.accent,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -125,7 +174,11 @@ class _OverviewWidget extends StatelessWidget {
 }
 
 class _MiniStat extends StatelessWidget {
-  const _MiniStat({required this.label, required this.value, required this.color});
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
@@ -139,7 +192,12 @@ class _MiniStat extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(right: 6),
-          child: Text(label, style: AppText.caption(p), maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(
+            label,
+            style: AppText.caption(p),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         const SizedBox(height: 4),
         Text(value, style: AppText.value(p, color: color, size: 23)),
@@ -151,7 +209,11 @@ class _MiniStat extends StatelessWidget {
 // ───────────────────────── Günüm ─────────────────────────
 
 class _MyDayWidget extends StatelessWidget {
-  const _MyDayWidget({required this.home, required this.engine, required this.size});
+  const _MyDayWidget({
+    required this.home,
+    required this.engine,
+    required this.size,
+  });
 
   final HomeData home;
   final InsightsEngine engine;
@@ -160,23 +222,38 @@ class _MyDayWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final events = engine.todayEvents();
-    final shown = events.take(size == 'large' ? 8 : size == 'tall' ? 6 : 4).toList();
+    final shown = events
+        .take(
+          size == 'large'
+              ? 8
+              : size == 'tall'
+              ? 6
+              : 4,
+        )
+        .toList();
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionRow(
             'Günüm',
-            subtitle: events.isEmpty ? null : '${events.length} etkinlik · bugün',
+            subtitle: events.isEmpty
+                ? null
+                : '${events.length} etkinlik · bugün',
             trailing: Pill('Takvime git', onTap: () => context.go('/plan')),
           ),
           const SizedBox(height: 10),
           if (shown.isEmpty)
-            const EmptyHint('Bugün için etkinlik yok. Takvimden ekleyebilirsin.')
+            const EmptyHint(
+              'Bugün için etkinlik yok. Takvimden ekleyebilirsin.',
+            )
           else
             for (var i = 0; i < shown.length; i++)
               Padding(
-                padding: EdgeInsets.only(top: i == 0 ? 0 : 8, bottom: i == shown.length - 1 ? 0 : 2),
+                padding: EdgeInsets.only(
+                  top: i == 0 ? 0 : 8,
+                  bottom: i == shown.length - 1 ? 0 : 2,
+                ),
                 child: _EventRow(event: shown[i]),
               ),
         ],
@@ -193,25 +270,31 @@ class _EventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final label = event.kind == 'other' ? Fmt.duration(event.duration) : kindLabel(event.kind);
-    return Row(
-      children: [
-        SizedBox(
-          width: 46,
-          child: Text(Fmt.time(event.startAt), style: AppText.time(p)),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            event.title,
-            style: AppText.cardTitle(p),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+    final label = event.kind == 'other'
+        ? Fmt.duration(event.duration)
+        : kindLabel(event.kind);
+    return Pressable(
+      scale: 0.99,
+      onTap: () => showEventForm(context, existing: event),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 46,
+            child: Text(Fmt.time(event.startAt), style: AppText.time(p)),
           ),
-        ),
-        const SizedBox(width: 8),
-        Pill(label),
-      ],
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              event.title,
+              style: AppText.cardTitle(p),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Pill(label),
+        ],
+      ),
     );
   }
 }
@@ -219,7 +302,11 @@ class _EventRow extends StatelessWidget {
 // ───────────────────────── Öncelikli görevler ─────────────────────────
 
 class _PriorityTasksWidget extends ConsumerWidget {
-  const _PriorityTasksWidget({required this.home, required this.engine, required this.size});
+  const _PriorityTasksWidget({
+    required this.home,
+    required this.engine,
+    required this.size,
+  });
 
   final HomeData home;
   final InsightsEngine engine;
@@ -230,7 +317,13 @@ class _PriorityTasksWidget extends ConsumerWidget {
     final p = context.pal;
     final o = engine.overview();
     final total = o.completed + o.remaining;
-    final tasks = engine.priorityTasks(limit: size == 'large' ? 10 : size == 'tall' ? 8 : 6);
+    final tasks = engine.priorityTasks(
+      limit: size == 'large'
+          ? 10
+          : size == 'tall'
+          ? 8
+          : 6,
+    );
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,7 +334,9 @@ class _PriorityTasksWidget extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           if (tasks.isEmpty)
-            const EmptyHint('Açık görev yok. Hızlı ekle ile yeni bir tane oluştur.')
+            const EmptyHint(
+              'Açık görev yok. Hızlı ekle ile yeni bir tane oluştur.',
+            )
           else
             for (final t in tasks)
               Padding(
@@ -249,6 +344,7 @@ class _PriorityTasksWidget extends ConsumerWidget {
                 child: Pressable(
                   scale: 0.99,
                   onTap: () => toggleTaskById(ref, t.id, !t.done),
+                  onLongPress: () => showTaskForm(context, existing: t),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -262,17 +358,24 @@ class _PriorityTasksWidget extends ConsumerWidget {
                               duration: const Duration(milliseconds: 200),
                               style: AppText.cardTitle(p).copyWith(
                                 color: t.done ? p.textDim : p.text,
-                                decoration: t.done ? TextDecoration.lineThrough : null,
+                                decoration: t.done
+                                    ? TextDecoration.lineThrough
+                                    : null,
                                 decorationColor: p.textDim,
                               ),
-                              child: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              child: Text(
+                                t.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               [
                                 '${priorityLabel(t.priority)} öncelik',
                                 if (t.projectName != null) t.projectName!,
-                                if (t.estimateMin != null) '${t.estimateMin} dk',
+                                if (t.estimateMin != null)
+                                  '${t.estimateMin} dk',
                               ].join(' · '),
                               style: AppText.caption(p),
                               maxLines: 1,
@@ -284,9 +387,13 @@ class _PriorityTasksWidget extends ConsumerWidget {
                       const SizedBox(width: 8),
                       if (t.dueAt != null)
                         Text(
-                          t.done ? 'Tamam' : Fmt.relativeDay(t.dueAt!, home.now),
+                          t.done
+                              ? 'Tamam'
+                              : Fmt.relativeDay(t.dueAt!, home.now),
                           style: AppText.caption(p).copyWith(
-                            color: !t.done && t.dueAt!.isBefore(home.now) ? p.danger : p.textDim,
+                            color: !t.done && t.dueAt!.isBefore(home.now)
+                                ? p.danger
+                                : p.textDim,
                           ),
                         ),
                     ],
@@ -295,7 +402,7 @@ class _PriorityTasksWidget extends ConsumerWidget {
               ),
           const SizedBox(height: 6),
           Pressable(
-            onTap: () => showQuickAdd(context, ref),
+            onTap: () => showTaskForm(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
@@ -304,7 +411,8 @@ class _PriorityTasksWidget extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Text(
                     'Görev ekle',
-                    style: AppText.label(p).copyWith(color: p.accent, fontWeight: FontWeight.w600),
+                    style: AppText.label(p)
+                        .copyWith(color: p.accent, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -319,7 +427,11 @@ class _PriorityTasksWidget extends ConsumerWidget {
 // ───────────────────────── Yaşam özeti ─────────────────────────
 
 class _LifeGlanceWidget extends StatelessWidget {
-  const _LifeGlanceWidget({required this.home, required this.engine, required this.variant});
+  const _LifeGlanceWidget({
+    required this.home,
+    required this.engine,
+    required this.variant,
+  });
 
   final HomeData home;
   final InsightsEngine engine;
@@ -361,34 +473,40 @@ class _LifeGlanceWidget extends StatelessWidget {
 
     if (variant == 'compact') {
       return GlassCard(
-        child: Column(
-          children: [
-            for (final t in tiles) _GlanceRow(data: t),
-          ],
-        ),
+        child: Column(children: [for (final t in tiles) _GlanceRow(data: t)]),
       );
     }
 
     return Column(
       children: [
-        Row(children: [
-          Expanded(child: _GlanceTile(data: tiles[0])),
-          const SizedBox(width: 10),
-          Expanded(child: _GlanceTile(data: tiles[1])),
-        ]),
+        Row(
+          children: [
+            Expanded(child: _GlanceTile(data: tiles[0])),
+            const SizedBox(width: 10),
+            Expanded(child: _GlanceTile(data: tiles[1])),
+          ],
+        ),
         const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: _GlanceTile(data: tiles[2])),
-          const SizedBox(width: 10),
-          Expanded(child: _GlanceTile(data: tiles[3])),
-        ]),
+        Row(
+          children: [
+            Expanded(child: _GlanceTile(data: tiles[2])),
+            const SizedBox(width: 10),
+            Expanded(child: _GlanceTile(data: tiles[3])),
+          ],
+        ),
       ],
     );
   }
 }
 
 class _GlanceData {
-  const _GlanceData({required this.label, required this.value, required this.sub, required this.icon, required this.route});
+  const _GlanceData({
+    required this.label,
+    required this.value,
+    required this.sub,
+    required this.icon,
+    required this.route,
+  });
   final String label;
   final String value;
   final String sub;
@@ -415,12 +533,20 @@ class _GlanceTile extends StatelessWidget {
               Container(
                 width: 30,
                 height: 30,
-                decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: Icon(data.icon, size: 16, color: p.accent),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(data.label, style: AppText.caption(p), maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  data.label,
+                  style: AppText.caption(p),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -431,7 +557,12 @@ class _GlanceTile extends StatelessWidget {
             child: Text(data.value, style: AppText.value(p, size: 23)),
           ),
           const SizedBox(height: 2),
-          Text(data.sub, style: AppText.caption(p), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            data.sub,
+            style: AppText.caption(p),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
@@ -454,16 +585,17 @@ class _GlanceRow extends StatelessWidget {
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(11)),
+              decoration: BoxDecoration(
+                color: p.accentSoft,
+                borderRadius: BorderRadius.circular(11),
+              ),
               child: Icon(data.icon, size: 17, color: p.accent),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(data.label, style: AppText.caption(p)),
-                ],
+                children: [Text(data.label, style: AppText.caption(p))],
               ),
             ),
             Text(data.value, style: AppText.value(p, size: 18, color: p.text)),
@@ -477,7 +609,12 @@ class _GlanceRow extends StatelessWidget {
 // ───────────────────────── Alışkanlıklar ─────────────────────────
 
 class _HabitsWidget extends ConsumerWidget {
-  const _HabitsWidget({required this.home, required this.engine, required this.size, required this.variant});
+  const _HabitsWidget({
+    required this.home,
+    required this.engine,
+    required this.size,
+    required this.variant,
+  });
 
   final HomeData home;
   final InsightsEngine engine;
@@ -496,11 +633,26 @@ class _HabitsWidget extends ConsumerWidget {
           SectionRow(
             'Alışkanlıklar',
             subtitle: habits.isEmpty ? null : 'Haftalık hedefe göre devamlılık',
-            trailing: Pill('$doneCount/${habits.length}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Pill('$doneCount/${habits.length}'),
+                const SizedBox(width: 6),
+                Pill(
+                  'Düzenle',
+                  onTap: () => showGlassSheet<void>(
+                    context: context,
+                    title: 'Alışkanlıklar',
+                    subtitle: 'Düzenlemek için bir alışkanlığa dokun.',
+                    builder: (_) => const _HabitManagerSheet(),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           if (habits.isEmpty)
-            const EmptyHint('Henüz alışkanlık yok. Hızlı ekle ile başla.')
+            const EmptyHint('Henüz alışkanlık yok. “Düzenle” ile başla.')
           else
             for (final h in habits)
               Padding(
@@ -508,6 +660,7 @@ class _HabitsWidget extends ConsumerWidget {
                 child: Pressable(
                   scale: 0.99,
                   onTap: () => toggleHabitById(ref, h.id, home.now),
+                  onLongPress: () => showHabitForm(context, existing: h),
                   child: Row(
                     children: [
                       CheckSquare(done: h.doneToday, size: 23, radius: 8),
@@ -515,7 +668,8 @@ class _HabitsWidget extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           h.name,
-                          style: AppText.cardTitle(p).copyWith(color: h.doneToday ? p.text : p.text),
+                          style: AppText.cardTitle(p)
+                              .copyWith(color: h.doneToday ? p.text : p.text),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -568,7 +722,10 @@ class _ProjectsWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionRow('Projeler', trailing: Pill('Tümü', onTap: () => context.go('/projects'))),
+          SectionRow(
+            'Projeler',
+            trailing: Pill('Tümü', onTap: () => context.go('/projects')),
+          ),
           const SizedBox(height: 12),
           if (projects.isEmpty)
             const EmptyHint('Aktif proje yok.')
@@ -597,8 +754,18 @@ class _ProjectLine extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(project.name, style: AppText.cardTitle(p), maxLines: 1, overflow: TextOverflow.ellipsis)),
-            Text(Fmt.percent(project.progress / 100), style: AppText.value(p, size: 17)),
+            Expanded(
+              child: Text(
+                project.name,
+                style: AppText.cardTitle(p),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Text(
+              Fmt.percent(project.progress / 100),
+              style: AppText.value(p, size: 17),
+            ),
           ],
         ),
         const SizedBox(height: 7),
@@ -620,7 +787,10 @@ class _ProjectLine extends StatelessWidget {
             ),
             if (project.dueAt != null) ...[
               const SizedBox(width: 8),
-              Text('Teslim ${Fmt.shortDate(project.dueAt!)}', style: AppText.caption(p)),
+              Text(
+                'Teslim ${Fmt.shortDate(project.dueAt!)}',
+                style: AppText.caption(p),
+              ),
             ],
           ],
         ),
@@ -712,7 +882,12 @@ class _UpcomingRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.title, style: AppText.cardTitle(p), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  item.title,
+                  style: AppText.cardTitle(p),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 2),
                 Text(_kindText(item.kind), style: AppText.caption(p)),
               ],
@@ -759,8 +934,15 @@ class _BriefingWidget extends StatelessWidget {
               Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(11)),
-                child: Icon(Icons.auto_awesome_rounded, size: 17, color: p.accent),
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 17,
+                  color: p.accent,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -768,7 +950,10 @@ class _BriefingWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Günlük brifing', style: AppText.section(p)),
-                    Text('Verinden üretildi · ${Fmt.time(b.generatedAt)}', style: AppText.caption(p)),
+                    Text(
+                      'Verinden üretildi · ${Fmt.time(b.generatedAt)}',
+                      style: AppText.caption(p),
+                    ),
                   ],
                 ),
               ),
@@ -786,11 +971,20 @@ class _BriefingWidget extends StatelessWidget {
                     child: Container(
                       width: 5,
                       height: 5,
-                      decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                        color: p.accent,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(line, style: AppText.body(p).copyWith(fontSize: 14.5, height: 1.4))),
+                  Expanded(
+                    child: Text(
+                      line,
+                      style: AppText.body(p)
+                          .copyWith(fontSize: 14.5, height: 1.4),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -865,42 +1059,153 @@ class _RecentNotesWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionRow('Son notlar', trailing: Pill('Tümü', onTap: () => context.go('/workspace'))),
+          SectionRow(
+            'Son notlar',
+            trailing: Pill('Tümü', onTap: () => context.go('/workspace')),
+          ),
           const SizedBox(height: 10),
           if (notes.isEmpty)
             const EmptyHint('Henüz not yok.')
           else
             for (final n in notes)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: p.accentSoft,
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(Icons.sticky_note_2_outlined, size: 17, color: p.accent),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(n.title, style: AppText.cardTitle(p), maxLines: 1, overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 1),
-                          Text(
-                            '${n.folder.isEmpty ? 'Notlar' : n.folder} · ${ago(n.updatedAt, home.now)}',
-                            style: AppText.caption(p),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Pressable(
+                  scale: 0.99,
+                  onTap: () => showNoteForm(context, existing: n),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: p.accentSoft,
+                            borderRadius: BorderRadius.circular(11),
                           ),
-                        ],
-                      ),
+                          child: Icon(
+                            n.pinned
+                                ? Icons.push_pin_rounded
+                                : Icons.sticky_note_2_outlined,
+                            size: 17,
+                            color: p.accent,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                n.title,
+                                style: AppText.cardTitle(p),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                '${n.folder.isEmpty ? 'Notlar' : n.folder} · ${ago(n.updatedAt, home.now)}',
+                                style: AppText.caption(p),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: p.textDim,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
+        ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────── Alışkanlık yöneticisi ─────────────────────────
+
+class _HabitManagerSheet extends ConsumerWidget {
+  const _HabitManagerSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
+    final home = ref.watch(homeDataProvider).value;
+    final habits = home?.habits ?? const <HabitItem>[];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (habits.isEmpty)
+            const EmptyHint(
+              'Henüz alışkanlık yok. Aşağıdan yeni bir tane ekleyebilirsin.',
+              icon: Icons.autorenew_rounded,
+            )
+          else
+            for (final h in habits)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: GlassCard(
+                  radius: 18,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  onTap: () => showHabitForm(context, existing: h),
+                  child: Row(
+                    children: [
+                      CheckSquare(done: h.doneToday, size: 22, radius: 7),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              h.name,
+                              style: AppText.cardTitle(p),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Haftada ${h.targetPerWeek} gün${h.streak > 1 ? ' · ${h.streak} günlük seri' : ''}',
+                              style: AppText.caption(p),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.edit_outlined, size: 18, color: p.textDim),
+                    ],
+                  ),
+                ),
+              ),
+          const SizedBox(height: 8),
+          Pressable(
+            onTap: () => showHabitForm(context),
+            child: Container(
+              height: 50,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: p.accent,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Text(
+                'Yeni alışkanlık',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

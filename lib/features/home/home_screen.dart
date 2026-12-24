@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -72,7 +72,10 @@ class _HomeLoading extends StatelessWidget {
           SizedBox(
             width: 26,
             height: 26,
-            child: CircularProgressIndicator(strokeWidth: 2.4, color: context.pal.accent),
+            child: CircularProgressIndicator(
+              strokeWidth: 2.4,
+              color: context.pal.accent,
+            ),
           ),
           const SizedBox(height: 14),
           Text('everything. hazırlanıyor…', style: AppText.label(context.pal)),
@@ -95,7 +98,10 @@ class _HomeBody extends ConsumerWidget {
     // sığmıyor; başlık üç satıra açılır: marka + aksiyonlar / tarih / selamlama.
     // Aynı nedenle yarım genişlikli ("Uzun") bileşenler de tek sütuna iner.
     final compact = MediaQuery.sizeOf(context).width < 470;
-    final widgetRows = _buildRows(home.widgets.where((w) => w.visible).toList(), compact: compact);
+    final widgetRows = _buildRows(
+      home.widgets.where((w) => w.visible).toList(),
+      compact: compact,
+    );
     final demoPill = Pill(
       'Demo',
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -119,7 +125,9 @@ class _HomeBody extends ConsumerWidget {
       ),
       const SizedBox(width: 8),
       LetterAvatar(
-        home.userName.isEmpty ? 'B' : home.userName.characters.first.toUpperCase(),
+        home.userName.isEmpty
+            ? 'B'
+            : home.userName.characters.first.toUpperCase(),
         size: 42,
         semanticLabel: 'Profil',
         onTap: () => context.go('/profile'),
@@ -129,7 +137,12 @@ class _HomeBody extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 14, 20, 118 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          14,
+          20,
+          118 + MediaQuery.of(context).padding.bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -137,14 +150,19 @@ class _HomeBody extends ConsumerWidget {
             if (compact) ...[
               Row(
                 children: [
-                  Text(
-                    'everything.',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                      color: p.text,
+                  Flexible(
+                    child: Text(
+                      'everything.',
+                      maxLines: 1,
+                      overflow: TextOverflow.fade,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: p.text,
+                      ),
                     ),
                   ),
                   if (home.isDemo) ...[const SizedBox(width: 8), demoPill],
@@ -193,7 +211,10 @@ class _HomeBody extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (home.isDemo) ...[const SizedBox(width: 8), demoPill],
+                            if (home.isDemo) ...[
+                              const SizedBox(width: 8),
+                              demoPill,
+                            ],
                           ],
                         ),
                         const SizedBox(height: 14),
@@ -206,7 +227,10 @@ class _HomeBody extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text('Bugün kendin için neler yaptın?', style: AppText.label(p)),
+                        Text(
+                          'Bugün kendin için neler yaptın?',
+                          style: AppText.label(p),
+                        ),
                       ],
                     ),
                   ),
@@ -271,7 +295,12 @@ class _HomeBody extends ConsumerWidget {
             else
               for (var r = 0; r < widgetRows.length; r++) ...[
                 if (r > 0) const SizedBox(height: 12),
-                _WidgetRow(row: widgetRows[r], home: home, engine: engine, compact: compact),
+                _WidgetRow(
+                  row: widgetRows[r],
+                  home: home,
+                  engine: engine,
+                  compact: compact,
+                ),
               ],
           ],
         ),
@@ -282,7 +311,9 @@ class _HomeBody extends ConsumerWidget {
   static int _notificationCount(HomeData home) {
     final today = Fmt.dateOnly(home.now);
     final limit = today.add(const Duration(days: 3));
-    return home.upcoming.where((u) => !u.at.isBefore(today) && !u.at.isAfter(limit)).length;
+    return home.upcoming
+        .where((u) => !u.at.isBefore(today) && !u.at.isAfter(limit))
+        .length;
   }
 
   static IconData _profileIcon(String name) => switch (name) {
@@ -293,7 +324,10 @@ class _HomeBody extends ConsumerWidget {
     _ => Icons.auto_awesome_rounded,
   };
 
-  static List<List<DashboardWidget>> _buildRows(List<DashboardWidget> raw, {bool compact = false}) {
+  static List<List<DashboardWidget>> _buildRows(
+    List<DashboardWidget> raw, {
+    bool compact = false,
+  }) {
     // Kayıtlı boyut o bileşen için tanımlı değilse (ör. eski bir kayıt) varsayılana dön.
     final widgets = raw.map((w) {
       final meta = kWidgetRegistry[w.widgetId];
@@ -323,7 +357,12 @@ class _HomeBody extends ConsumerWidget {
 }
 
 class _WidgetRow extends ConsumerWidget {
-  const _WidgetRow({required this.row, required this.home, required this.engine, this.compact = false});
+  const _WidgetRow({
+    required this.row,
+    required this.home,
+    required this.engine,
+    this.compact = false,
+  });
 
   final List<DashboardWidget> row;
   final HomeData home;
@@ -360,11 +399,22 @@ class _WidgetRow extends ConsumerWidget {
   }
 
   Widget _build(BuildContext context, WidgetRef ref, DashboardWidget w) =>
-      buildDashboardWidget(context: context, ref: ref, home: home, engine: engine, w: w);
+      buildDashboardWidget(
+        context: context,
+        ref: ref,
+        home: home,
+        engine: engine,
+        w: w,
+      );
 }
 
 class _HeaderAction extends StatelessWidget {
-  const _HeaderAction({required this.icon, required this.label, required this.onTap, this.badge = 0});
+  const _HeaderAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge = 0,
+  });
 
   final IconData icon;
   final String label;
@@ -378,64 +428,72 @@ class _HeaderAction extends StatelessWidget {
       label: label,
       button: true,
       child: Pressable(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: p.card,
-              shape: BoxShape.circle,
-              border: Border.all(color: p.cardBorder),
-              boxShadow: [
-                BoxShadow(
-                  color: p.shadow,
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                  spreadRadius: -6,
-                ),
-              ],
+        onTap: onTap,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: p.card,
+                shape: BoxShape.circle,
+                border: Border.all(color: p.cardBorder),
+                boxShadow: [
+                  BoxShadow(
+                    color: p.shadow,
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                    spreadRadius: -6,
+                  ),
+                ],
+              ),
+              child: Icon(icon, size: 20, color: p.text),
             ),
-            child: Icon(icon, size: 20, color: p.text),
-          ),
-          if (badge > 0)
-            Positioned(
-              right: -2,
-              top: -2,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                constraints: const BoxConstraints(minWidth: 18),
-                decoration: BoxDecoration(
-                  color: p.accent,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: p.bgTop, width: 1.5),
-                ),
-                child: ExcludeSemantics(
-                  child: Text(
-                    '$badge',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      height: 1.2,
+            if (badge > 0)
+              Positioned(
+                right: -2,
+                top: -2,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1.5,
+                  ),
+                  constraints: const BoxConstraints(minWidth: 18),
+                  decoration: BoxDecoration(
+                    color: p.accent,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: p.bgTop, width: 1.5),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      '$badge',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.2,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _ProfileChip extends StatelessWidget {
-  const _ProfileChip({required this.label, required this.icon, required this.active, required this.onTap});
+  const _ProfileChip({
+    required this.label,
+    required this.icon,
+    required this.active,
+    required this.onTap,
+  });
 
   final String label;
   final IconData icon;
@@ -543,13 +601,16 @@ void _showNotifications(BuildContext context, HomeData home) {
                     Container(
                       width: 40,
                       height: 40,
-                      decoration: BoxDecoration(color: p.accentSoft, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                        color: p.accentSoft,
+                        shape: BoxShape.circle,
+                      ),
                       child: Icon(
                         u.kind == 'payment'
                             ? Icons.payments_outlined
                             : u.kind == 'birthday'
-                                ? Icons.cake_outlined
-                                : Icons.event_outlined,
+                            ? Icons.cake_outlined
+                            : Icons.event_outlined,
                         size: 18,
                         color: p.accent,
                       ),
@@ -560,7 +621,10 @@ void _showNotifications(BuildContext context, HomeData home) {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(u.title, style: AppText.cardTitle(p)),
-                          Text(Fmt.daysFromNow(u.at, home.now), style: AppText.caption(p)),
+                          Text(
+                            Fmt.daysFromNow(u.at, home.now),
+                            style: AppText.caption(p),
+                          ),
                         ],
                       ),
                     ),
@@ -608,8 +672,7 @@ class DashboardEditSheet extends ConsumerWidget {
         physics: const NeverScrollableScrollPhysics(),
         buildDefaultDragHandles: false,
         itemCount: all.length,
-        onReorder: (oldIndex, newIndex) async {
-          if (newIndex > oldIndex) newIndex -= 1;
+        onReorderItem: (oldIndex, newIndex) async {
           final list = List<DashboardWidget>.of(all);
           final moved = list.removeAt(oldIndex);
           list.insert(newIndex, moved);
@@ -620,7 +683,9 @@ class DashboardEditSheet extends ConsumerWidget {
         itemBuilder: (context, index) {
           final w = all[index];
           final meta = kWidgetRegistry[w.widgetId];
-          if (meta == null) return const SizedBox.shrink(key: ValueKey('unknown'));
+          if (meta == null) {
+            return const SizedBox.shrink(key: ValueKey('unknown'));
+          }
           return Container(
             key: ValueKey(w.id),
             margin: const EdgeInsets.only(bottom: 10),
@@ -660,7 +725,9 @@ class DashboardEditSheet extends ConsumerWidget {
                       ),
                     ),
                     Semantics(
-                      label: w.visible ? '${meta.title} bileşenini gizle' : '${meta.title} bileşenini göster',
+                      label: w.visible
+                          ? '${meta.title} bileşenini gizle'
+                          : '${meta.title} bileşenini göster',
                       button: true,
                       child: Pressable(
                         onTap: () async {
@@ -671,7 +738,9 @@ class DashboardEditSheet extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(6),
                           child: Icon(
-                            w.visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            w.visible
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
                             size: 20,
                             color: w.visible ? p.accent : p.textDim,
                           ),
@@ -684,7 +753,11 @@ class DashboardEditSheet extends ConsumerWidget {
                         index: index,
                         child: Padding(
                           padding: const EdgeInsets.all(6),
-                          child: Icon(Icons.drag_handle_rounded, size: 22, color: p.textDim),
+                          child: Icon(
+                            Icons.drag_handle_rounded,
+                            size: 22,
+                            color: p.textDim,
+                          ),
                         ),
                       ),
                     ),
@@ -701,12 +774,17 @@ class DashboardEditSheet extends ConsumerWidget {
                             padding: const EdgeInsets.only(right: 6),
                             child: Pressable(
                               onTap: () async {
-                                final repo = await ref.read(repoProvider.future);
+                                final repo = await ref.read(
+                                  repoProvider.future,
+                                );
                                 await repo.setWidgetSize(w.id, s);
                                 ref.refreshAll();
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
                                   color: w.size == s ? p.accent : p.accentSoft,
                                   borderRadius: BorderRadius.circular(999),
