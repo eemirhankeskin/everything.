@@ -47,5 +47,5 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Üretilen simge önizlemesi (tool/make_icons.py yeniden üretir)
+# Ãœretilen simge Ã¶nizlemesi (tool/make_icons.py yeniden Ã¼retir)
 tool/icon_preview.png

@@ -136,6 +136,7 @@ test/         # format_test, backup_test, repo_test, insights_test, widget_test
 ## 8. Bilinen tuzaklar ve ipuçları
 
 - `flutter analyze` PowerShell'de hata bassa bile gerçek sonuç son satırdadır (bkz. Bölüm 3).
+- **Tüm metin dosyaları (özellikle `.gitignore`) UTF-8 olmalı.** Windows editörleri `.gitignore`'u cp1254/ANSI kaydederse `flutter build ios` daha derleme başlamadan `SwiftPackageManagerGitignoreMigration` içinde `FileSystemException: Failed to decode data using encoding 'utf-8'` ile çöker. GitHub Actions'ta bu hata "iOS derlemesi (imzasız)" adımında görünür.
 - `dart format lib test` yalnızca biçimlendirir; büyük diff'lerden korkma ama anlamlı değişiklikleri biçimlendirme diff'iyle karıştırma.
 - `test/` altındaki test adları Türkçe akışı anlatır; yeni testleri aynı `group/test` düzenine ekle.
 - Rotalar `lib/app/app.dart` içindeki `buildRouter()` fonksiyonundadır (`/home`, `/plan`, `/workspace`, `/workspace/finance`, `/workspace/projects`, `/insights`, `/profile`); yeni bir alt rota eklerken `StatefulShellRoute` altındaki ilgili dalın `routes` listesine ekle ki alt bar görünür kalsın.
